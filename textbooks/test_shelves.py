@@ -283,3 +283,40 @@ def test_release_text():
     assert S.release_text("publications-voa-shelf-2")[0] == "Publications: publications-voa-shelf-2"
     assert S.release_text("personal-ocw-6-shelf-2")[0].startswith("Personal use only")
     assert S.release_text("textbooks-manifests")[0].startswith("Textbook manifests")
+
+
+def test_recover_catalogue_from_what_is_left(tmp_path):
+    """tools/recover_textbooks_catalogue.py: a book whose files are gone is taken out (its key to build again), a
+    book with a newer file keeps its record with that file, and a book no catalogue knew is listed from the ZIM file
+    itself (title, licence, group and page count read from inside it), marked recovered."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
+    import recover_textbooks_catalogue as R
+    book = B.Book(name="tiny", title="A Tiny Made-up Book With a Long Title", subject="Knots", level="reference",
+                  group="knots", publisher="Made-up Press", country="X", licence="CC BY 4.0",
+                  licence_url="https://creativecommons.org/licenses/by/4.0/", source="https://example.org/",
+                  pages=[B.Page("p", "Page", "<p>Words.</p>")])
+    entry = B.write_book(book, str(tmp_path), datetime.date(2026, 11, 27), versioned=True)
+    z = R.read_zim(str(tmp_path / entry["file"]))
+    assert z["index_title"] == book.title and z["front"] == entry["article_count"]
+
+    def old(name, file, key):
+        """A record of the older catalogue."""
+        url = f"{S.BASE}/textbooks/{file}"
+        return {"name": name, "file": file, "url": url, "size": 1, "sha256": "s", "date": "2026-11-20",
+                "key": key, "title": name, "group": "reference", "originals": [],
+                "versions": [{"file": file, "url": url, "built": "2026-11-20"}]}
+    base = {"books": [old("gone", "gone.2026-11-20.zim", "pdf:gone"), old("kept", "kept.2026-11-20.zim", "pdf:kept")],
+            "pieces_done": ["pdf:gone"]}
+    assets = {"textbooks": {"kept.2026-11-20.zim": {"size": 1, "created": "2026-11-20T00:00:00Z"},
+                            "kept.2026-11-26.zim": {"size": 2, "digest": "sha256:ab",
+                                                    "created": "2026-11-26T00:00:00Z"},
+                            entry["file"]: {"size": entry["size"], "digest": "sha256:" + entry["sha256"],
+                                            "created": "2026-11-27T00:00:00Z"}}}
+    catalogue, rebuild, _report = R.recover(base, assets, str(tmp_path), [], {entry["file"]: "knot:tiny"})
+    names = {b["name"]: b for b in catalogue["books"]}
+    assert set(names) == {"kept", "tiny"} and "pdf:gone" in rebuild and "pdf:gone" not in catalogue["pieces_done"]
+    assert names["kept"]["file"] == "kept.2026-11-26.zim" and len(names["kept"]["versions"]) == 2
+    tiny = names["tiny"]
+    assert tiny["recovered"] and tiny["title"] == book.title and tiny["licence"] == "CC BY 4.0"
+    assert tiny["group"] == "knots" and tiny["key"] == "knot:tiny" and tiny["sha256"] == entry["sha256"]
+    assert tiny["url"] == f"{S.BASE}/textbooks/{entry['file']}"
