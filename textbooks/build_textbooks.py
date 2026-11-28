@@ -3103,13 +3103,29 @@ def main(argv=None):
     p.add_argument("--local-osbooks", default=None, help="build the books of an OpenStax repository folder")
     p.add_argument("--merge", nargs="*", default=None, help="merge these manifests into textbooks.json")
     p.add_argument("--existing", default=None, help="the textbooks.json published before (with --merge)")
+    p.add_argument("--allow-empty-start", action="store_true",
+                   help="with --merge: allow starting without an old catalogue (only for the very first catalogue)")
     a = p.parse_args(argv)
     if a.merge is not None:
+        # The merge never starts from nothing by accident: on 28 November 2026 the old catalogue could not be
+        # downloaded and a merge began from "0 books". Without --allow-empty-start, a missing or empty old catalogue
+        # stops here with an error and nothing is written, so nothing short can be published.
         existing = None
         if a.existing and os.path.exists(a.existing):
-            with open(a.existing, encoding="utf-8") as f:
-                existing = json.load(f)
+            try:
+                with open(a.existing, encoding="utf-8") as f:
+                    existing = json.load(f)
+            except ValueError:
+                existing = None
+        if not (isinstance(existing, dict) and existing.get("books")) and not a.allow_empty_start:
+            print(f"The old catalogue ({a.existing or 'not given'}) is missing or has no books; nothing was merged. "
+                  "Merging now would start from no books and lose the library.", file=sys.stderr)
+            return 1
         data = hide_keys_in(merge(a.merge, existing, robots_for_originals))   # no key in the published catalogue
+        if existing and len(data["books"]) < len(existing.get("books", [])):
+            print(f"The merged catalogue has {len(data['books'])} books, the old one {len(existing['books'])}; "
+                  "a merge only adds books, so nothing was written.", file=sys.stderr)
+            return 1
         os.makedirs(a.out, exist_ok=True)
         with open(os.path.join(a.out, "textbooks.json"), "w", encoding="utf-8") as f:
             json.dump(data, f, indent=1, ensure_ascii=False)

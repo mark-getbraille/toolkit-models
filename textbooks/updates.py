@@ -21,7 +21,8 @@ Two jobs, in plain words:
    version. A GitHub release holds at most 1,000 files ("Up to 1000 release assets may be associated with a single
    release", GitHub's documentation); the periodicals have one release per source (periodicals.release_for), and
    archive_plan() moves the oldest kept versions of a release into yearly archive releases ("textbooks-archive-2026")
-   when it passes ARCHIVE_AT files, and points their entries there.
+   when it passes ARCHIVE_AT files, and points their entries there. New books never go into a full release at all:
+   shelves.py spreads them over several releases ("textbooks-2", "textbooks-3" ...) and keeps the catalogue safe.
 
 Command line (used by .github/workflows/textbooks.yml):
   python textbooks/updates.py --changed textbooks.json [--limit 40]     the keys to build again, one per line
@@ -262,9 +263,13 @@ def archive_plan(catalogue, counts, at=ARCHIVE_AT, to=ARCHIVE_TO):
     """(moves, catalogue) for the releases that hold too many files: counts is {release: files it holds now}; for
     each release past `at` files, the oldest kept versions in it (never a book's newest) move to the yearly archive
     release "<release>-archive-<year>" until it holds `to`; each move is {file, from, to}; the catalogue's version
-    addresses point to the archive. ([], catalogue) when nothing needs to move."""
+    addresses point to the archive. An archive release that is full (shelves.SHELF_LIMIT files, counted from
+    counts) is never used: the next shelf of it ("<release>-archive-<year>-shelf-2") is. ([], catalogue) when
+    nothing needs to move."""
+    import shelves                               # here, not at the top: shelves is used only by this step
     base = B.RELEASE.rsplit("/", 1)[0]
     moves = []
+    held = {tag: set(range(n)) for tag, n in counts.items()}     # only the number of files matters here
     for release, assets in sorted(counts.items()):
         if assets <= at:
             continue
@@ -275,7 +280,8 @@ def archive_plan(catalogue, counts, at=ARCHIVE_AT, to=ARCHIVE_TO):
                     old.append((v.get("built", ""), v["file"], v))
         old.sort(key=lambda x: (x[0], x[1]))
         for built, file, v in old[:max(0, assets - to)]:
-            tag = f"{release}-archive-{(built or '0000')[:4]}"
+            tag = shelves.choose_shelf(f"{release}-archive-{(built or '0000')[:4]}", held, [file])
+            held.setdefault(tag, set()).add(file)
             v["url"] = f"{base}/{tag}/{file}"
             moves.append({"file": file, "from": release, "to": tag})
     return moves, catalogue

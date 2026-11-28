@@ -4,8 +4,9 @@
 # field manuals and Navy courses with Distribution Statement A, UK MCA and MOD guidance under the OGL, and Alberta's
 # open-licence publications; government guides, laws and regulations in the public domain or under open
 # government licences, in the groups law, consumer, health, disability and science; the official labels of human and
-# animal medicines from DailyMed, textbooks/medications.py) and publish them in the
-# release "textbooks", with textbooks.json listing each book's id, title, subject, level, licence, credit, language,
+# animal medicines from DailyMed, textbooks/medications.py) and publish them on GitHub releases ("shelves", see
+# textbooks/shelves.py: a release holds at most 1,000 files, so new books go to "textbooks-2", "textbooks-3" ... and
+# each book's record says where it is), with textbooks.json, always in the release "textbooks", listing each book's id, title, subject, level, licence, credit, language,
 # size, SHA-256, article count, date, "published" (when the publisher published or last revised it), region (state
 # or province) and the official address of the publisher's original PDF (never a copy of it). The toolkit's Offline
 # libraries window reads it (collection "Textbooks").
@@ -59,9 +60,12 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false   # no job pushes with git; gh uses GH_TOKEN
-      - name: The catalogue published now (for the backfill and the weekly check)
+      - name: The catalogue published now (for the backfill and the weekly check; stops if it cannot be read)
         if: github.event_name == 'schedule' || inputs.schedule != ''
-        run: gh release download textbooks -p 'textbooks.json' -O previous.json --clobber || echo '{}' > previous.json
+        env:
+          GH_REPO: ${{ github.repository }}
+        # Never '{}' instead: from an empty catalogue the backfill and the weekly check would build everything again.
+        run: python3 textbooks/shelves.py fetch-catalogue previous.json
       - id: keys
         env:
           # passed as variables, never pasted into the script
@@ -157,39 +161,23 @@ jobs:
         run: |
           python textbooks/build_textbooks.py "$BOOK_KEY" --out build/textbooks --cache build/textbooks-cache \
             $PICTURES
-      - name: Upload them to their releases (manifests to "textbooks", where the catalogue is merged)
-        run: |
-          gh release view textbooks > /dev/null 2>&1 || gh release create textbooks \
-            --title "Open textbooks" \
-            --notes "Open textbooks and reference works as ZIM files for the Digital Accessibility Toolkit's offline libraries (they open in the free Kiwix apps too). Each book's licence, credit and original are in textbooks.json and on its welcome page. Built by textbooks/build_textbooks.py."
-          upload() {
-            for attempt in 1 2 3 4; do
-              gh release upload "$1" "$2" --clobber && return 0
-              sleep 30
-            done
-          }
-          for manifest in build/textbooks/manifest-*.json; do
-            release=$(python -c "import json,sys;print(json.load(open(sys.argv[1])).get('release','textbooks'))" "$manifest")
-            if [ "$release" = "medicines" ]; then
-              gh release view medicines > /dev/null 2>&1 || gh release create medicines --title "Medicines: official drug labels" \
-                --notes "The official US labels of human and animal medicines (DailyMed), one ZIM book per group, for the Digital Accessibility Toolkit (textbooks/medications.py). Information, not medical advice: ask a pharmacist, doctor or veterinarian. Listed in the textbooks release's textbooks.json."
-            fi
-            case "$release" in
-              libretexts-*|courses-*) gh release view "$release" > /dev/null 2>&1 || gh release create "$release" \
-                --title "Open courses: $release" --notes "Open courses and textbooks for the Digital Accessibility Toolkit (textbooks/courses.py), each with its licence and credit on its welcome page; listed in the textbooks release's textbooks.json." ;;
-              personal-*) gh release view "$release" > /dev/null 2>&1 || gh release create "$release" \
-                --title "Personal use only: $release" --notes "Courses under non-commercial licences, for personal use only (textbooks/courses.py); each book's licence and credit are on its welcome page; listed in the textbooks release's textbooks.json." ;;
-            esac
-            gh release view "$release" > /dev/null 2>&1 || gh release create "$release" --title "Publications: $release" \
-              --notes "Periodicals, journals, reports, news and history for the Digital Accessibility Toolkit (textbooks/periodicals.py); listed in the textbooks release's textbooks.json."
-            files=$(python -c "import json,sys;print(' '.join(json.load(open(sys.argv[1]))['files']))" "$manifest")
-            for f in $files; do upload "$release" "build/textbooks/$f"; done
-            upload textbooks "$manifest"
-          done
+      - name: Upload them to shelves with room (books never into a release near 1,000 files; manifests to "textbooks-manifests")
+        env:
+          GH_REPO: ${{ github.repository }}
+        # textbooks/shelves.py upload: each manifest's books go to the first shelf of its release with room
+        # (SHELF_LIMIT 990 files; "textbooks" itself takes no new books, they go to "textbooks-2", "textbooks-3" ...),
+        # the manifest is rewritten to point at where its books really are, then uploaded to "textbooks-manifests".
+        # A manifest whose books could not all be uploaded is not uploaded, and the job fails.
+        run: python textbooks/shelves.py upload build/textbooks
 
   catalogue:
     needs: [plan, build]
     if: always() && needs.plan.outputs.keys != '[]'
+    # One catalogue merge at a time across all runs: two merges at once could each publish a catalogue without the
+    # other's books. A waiting merge that GitHub replaces leaves its manifests waiting; the next merge takes them.
+    concurrency:
+      group: textbooks-catalogue-merge
+      cancel-in-progress: false
     permissions:
       contents: write   # publishes to a release
     runs-on: ubuntu-latest
@@ -202,28 +190,23 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
-      - name: Merge the manifests into textbooks.json
+      - name: Merge the manifests into textbooks.json (stops if the published catalogue cannot be read)
+        env:
+          GH_REPO: ${{ github.repository }}
         run: |
-          mkdir -p merged && cd merged
-          gh release download textbooks -p 'manifest-*.json' --clobber || true
-          gh release download textbooks -p 'textbooks.json' -O previous.json --clobber || true
-          cd ..
+          set -e
+          # The old catalogue from "textbooks", else its backup in "textbooks-catalogue"; neither: the job stops
+          # here and nothing is published (it must never start from "0 books" again).
+          python textbooks/shelves.py fetch-catalogue merged/previous.json
+          # Every waiting manifest, from "textbooks-manifests" (and "textbooks", where older runs put them).
+          python textbooks/shelves.py collect merged
           python textbooks/build_textbooks.py --merge merged/manifest-*.json --existing merged/previous.json --out merged
       - name: Move the oldest kept versions to archive releases when a release nears GitHub's 1,000 files
+        env:
+          GH_REPO: ${{ github.repository }}
         run: |
-          counts=$(python - <<'PY'
-          import json, subprocess
-          cat = json.load(open("merged/textbooks.json"))
-          releases = sorted({v["url"].split("/download/")[1].split("/")[0] for b in cat["books"]
-                             for v in b.get("versions", []) if "/download/" in v.get("url", "")})
-          counts = {}
-          for r in releases:
-              out = subprocess.run(["gh", "release", "view", r, "--json", "assets", "-q", ".assets | length"],
-                                   capture_output=True, text=True)
-              counts[r] = int(out.stdout.strip() or 0)
-          print(json.dumps(counts))
-          PY
-          )
+          set -e
+          counts=$(python textbooks/shelves.py counts)
           moves=$(python textbooks/updates.py --archive-plan merged/textbooks.json --assets "$counts")
           echo "$moves" | python -c "import json,sys;[print(m['from'],m['to'],m['file']) for m in json.load(sys.stdin)]" |
           while read -r from to file; do
@@ -233,32 +216,20 @@ jobs:
               gh release upload "$to" "moving/$file" --clobber && gh release delete-asset "$from" "$file" -y
             rm -f "moving/$file"
           done
-      - name: Publish textbooks.json, then remove the manifests it now holds
+      - name: Publish textbooks.json (checked at its address), then remove the manifests it now holds
+        env:
+          GH_REPO: ${{ github.repository }}
         run: |
-          for attempt in 1 2 3 4; do
-            gh release upload textbooks merged/textbooks.json --clobber && break
-            sleep 30
-          done
-          for m in merged/manifest-*.json; do
-            [ -e "$m" ] && gh release delete-asset textbooks "$(basename "$m")" -y || true
-          done
-      - name: Delete only files no version lists and older than two days (a running build's new files stay)
-        run: |
-          python - <<'PY'
-          import datetime, json, subprocess
-          cat = json.load(open("merged/textbooks.json"))
-          keep = {v["url"].rsplit("/", 1)[-1] for b in cat["books"] for v in b.get("versions", [{"url": b["url"]}])}
-          keep |= {b["file"] for b in cat["books"]}
-          releases = {"textbooks"} | {b.get("release", "textbooks") for b in cat["books"]}
-          old = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=2)).isoformat()
-          for r in sorted(releases):
-              out = subprocess.run(["gh", "release", "view", r, "--json", "assets"], capture_output=True, text=True)
-              if out.returncode:
-                  continue
-              for a in json.loads(out.stdout)["assets"]:
-                  if a["name"].endswith(".zim") and a["name"] not in keep and a.get("createdAt", "9") < old:
-                      subprocess.run(["gh", "release", "delete-asset", r, a["name"], "-y"])
-          PY
+          set -e
+          # Uploaded under a temporary name, then put in place, so "textbooks" is never left without a catalogue;
+          # a backup copy goes to "textbooks-catalogue". A shorter catalogue than before is refused. The manifests
+          # are deleted only after the published address gives exactly the new file.
+          python textbooks/shelves.py publish merged/textbooks.json --previous merged/previous.json
+          python textbooks/shelves.py forget-manifests merged
+      - name: Delete older copies no version lists (never a file the catalogue does not know; two days' grace)
+        env:
+          GH_REPO: ${{ github.repository }}
+        run: python textbooks/shelves.py cleanup merged/textbooks.json --previous merged/previous.json
 
   # GitHub hardly ever starts the hourly backfill schedule here (it drops schedules on a busy repository), so each
   # backfill run starts the next one when its catalogue is published, after a 10-minute pause that keeps the sources'
@@ -266,7 +237,8 @@ jobs:
   # textbooks/schedule.txt; textbooks-backfill.yml (hourly, or Run workflow) starts it again.
   next-backfill:
     needs: [plan, catalogue]
-    if: always() && needs.plan.outputs.mode == 'backfill' && needs.plan.outputs.keys != '[]'
+    # Only after a published catalogue: a failed catalogue stops the chain instead of starting run after run.
+    if: always() && needs.catalogue.result == 'success' && needs.plan.outputs.mode == 'backfill' && needs.plan.outputs.keys != '[]'
     permissions:
       actions: write   # starts the next backfill run
     runs-on: ubuntu-latest

@@ -92,6 +92,21 @@ publisher's original PDF (and EPUB) when there is one, and `originals`, every or
 licence and whether it may be downloaded (see "Originals" below). `groups` maps each group key to the collection
 name. The original PDFs are never copied here; the toolkit downloads them from the publisher.
 
+Where the files are (since 28 November 2026). A GitHub release holds at most 1,000 files, and "textbooks" reached
+that limit, so the books are now spread over several releases, "shelves" (`textbooks/shelves.py`):
+
+- `textbooks` keeps `textbooks.json` (the address the Toolkit and Program Downloader read, unchanged) and the books
+  put there before; it takes no new book, so it never fills.
+- New books go to `textbooks-2`, `textbooks-3` ... (the first with room); any other release (`publications-voa`,
+  `medicines` ...) is used until it holds 990 files, then `<release>-shelf-2`, `-shelf-3` ...
+- Every book's entry in `textbooks.json` has its own `release` and full download address `url`; programs download
+  each book from its `url`, never from a release name they work out themselves.
+- `textbooks-manifests` holds the build manifests waiting for the next catalogue merge.
+- `textbooks-catalogue` holds a backup copy of `textbooks.json` and the one before it (`textbooks-previous.json`).
+- The merge stops with an error, publishing nothing, when the old catalogue cannot be read (it never starts from
+  "0 books"), refuses a catalogue shorter than the published one, uploads the new one under a temporary name before
+  it replaces the old one, and the clean-up deletes only an older copy of a book the catalogue lists.
+
 The files are ordinary ZIM files, so the free Kiwix apps (Windows, Android, iOS, kiwix-serve) open them too.
 
 What is built (`textbooks/sources.py` lists every source, the licence lines that were checked, and what was left out
