@@ -434,6 +434,9 @@ def ojs_items(spec, piece, cache, left_out, today):
         if not date.startswith(piece):
             continue
         licence, licence_url = oai_licence(meta)
+        if not licence and spec.get("licence_required"):
+            closed += 1                 # an article whose record states no open licence (older RDS articles)
+            continue
         if not licence:
             licence, licence_url = spec["licence"], spec["licence_url"]
         if not B.licence_kind(licence, True):
@@ -1189,6 +1192,18 @@ SOURCES.update({
                                "University of Gondar and the articles' authors", "https://dcidj.uog.edu.et/",
                                oai="https://dcidj.uog.edu.et/index.php/up-j-dcbrid/oai"),
 })
+# Review of Disability Studies (added 2026-11-28, access_refs.py's research): an open journal (CC BY 4.0 on each
+# newer article's record); an article whose record states no licence (the older ones say only "Copyright (c) ... The
+# Review of Disability Studies") is left out (licence_required).
+SOURCES["rds"] = _spec(
+    group="journals", driver="dir_ojs", oai="https://www.rdsjournal.org/index.php/journal/oai", licence_required=True,
+    series_title="Review of Disability Studies: An International Journal", subject="Disability studies",
+    country="United States", publisher="Center on Disability Studies, University of Hawai'i at Manoa, and the "
+    "articles' authors", licence="CC BY 4.0", licence_url=CC_BY_4, source="https://www.rdsjournal.org/",
+    description="Every article of the Review of Disability Studies published in one year whose record gives the "
+                "Creative Commons Attribution 4.0 licence, each article's PDF made into one page.",
+    changes="each article's PDF made into a web page (pictures left out)", first_year=2003,
+    pieces=lambda today: _years_back(_this_year(today) - 1, today), piece_rule=r"^(19|20)\d\d$")
 for _name, _spec_ in SOURCES.items():
     _spec_["name"] = _name
 
@@ -1200,7 +1215,7 @@ DRIVERS = {"dir_epmc_journal": epmc_journal_items, "dir_bepress": bepress_items,
 
 ALL_PIECES = {f"jnl_{name}": (lambda t, n=name: journal_pieces(n, t)) for name in JOURNALS}
 ALL_PIECES.update({name: (lambda t, f=SOURCES[name]["first_year"]: _years_back(f, t))
-                   for name in ("dsq", "jacces", "cjds", "dcidj")})
+                   for name in ("dsq", "jacces", "cjds", "dcidj", "rds")})
 ALL_PIECES.update({
     "jsesd": lambda t: ["all"],
     "federal_register_rules": lambda t: _months_back(2000, t),
