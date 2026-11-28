@@ -201,6 +201,8 @@ def govinfo_formats(url):
     if not m:
         return []
     package, granule = m.group(1), m.group(2) or m.group(1)
+    if re.search(r"(?i)\.(zip|xml|htm|html|pdf|txt)$", package):
+        return []                        # the address of one of the package's own files (its ZIP ...), not a document
     out = [{"url": f"https://www.govinfo.gov/content/pkg/{package}.zip", "kind": "zip"}]
     if package.split("-", 1)[0].upper() in GOVINFO_HTML:
         out.insert(0, {"url": f"https://www.govinfo.gov/content/pkg/{package}/html/{granule}.htm", "kind": "html"})
@@ -302,20 +304,76 @@ def spec_formats(items):
 
 # ====================================================================== building from the Word file
 
+W_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+
+
+def style_levels(data):
+    """{style id: heading level (1 = chapter)} of a Word file's own paragraph styles that are headings but not named
+    "Heading 1" to "Heading 6" (which the reader knows): a style with an outline level (directly or through the style
+    it is based on), else one named like a chapter or part title (level 1), a heading (2) or a subheading (3).
+    Tables of contents are never headings. {} when the file has no styles part."""
+    import io
+    import xml.etree.ElementTree as ET
+    import zipfile
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            root = ET.fromstring(z.read("word/styles.xml"))
+    except (KeyError, zipfile.BadZipFile, ET.ParseError):
+        return {}
+    styles = {}
+    for st in root.iter(f"{W_NS}style"):
+        if st.get(f"{W_NS}type") != "paragraph":
+            continue
+        sid = st.get(f"{W_NS}styleId") or ""
+        name = (st.find(f"{W_NS}name").get(f"{W_NS}val") if st.find(f"{W_NS}name") is not None else "") or sid
+        outline = st.find(f"{W_NS}pPr/{W_NS}outlineLvl")
+        based = st.find(f"{W_NS}basedOn")
+        styles[sid] = (name, int(outline.get(f"{W_NS}val")) if outline is not None else None,
+                       based.get(f"{W_NS}val") if based is not None else "")
+
+    def outline_of(sid, depth=0):
+        """The outline level of a style, through the styles it is based on (None when it has none)."""
+        if sid not in styles or depth > 10:
+            return None
+        name, outline, based = styles[sid]
+        return outline if outline is not None else outline_of(based, depth + 1)
+
+    out = {}
+    for sid, (name, _outline, _based) in styles.items():
+        words = f"{sid} {name}".lower()
+        if re.search(r"\btoc|contents", words) or any(re.fullmatch(r"heading ?\d|title", w.lower())
+                                                     for w in (sid, name)):
+            continue                     # tables of contents, and the styles the reader knows itself
+        outline = outline_of(sid)
+        if outline is not None and outline < 9:
+            out[sid] = min(outline + 1, 5)
+        elif re.search(r"chapter|^part ?(title|name)|parttitle", words):
+            out[sid] = 1
+        elif re.search(r"subheading|sub-heading|subhead", words):
+            out[sid] = 3
+        elif re.search(r"heading", words):
+            out[sid] = 2
+    return out
+
+
 def word_pages(data, title, smallest=300):
-    """[Page] of a Word (.docx) file: its text (open_refs_kit.docx_html: headings, lists and tables, the words
-    unchanged) split at its first-level headings; what comes before the first heading is the front matter, and a piece
-    shorter than smallest characters joins the one before it. [] when the file has no text."""
+    """[Page] of a Word (.docx) file: its text (open_refs_kit.docx_html: headings, including the file's own heading
+    styles (style_levels), lists and tables, the words unchanged) split at its highest level of headings that occurs
+    at least twice (its chapters); what comes before the first heading is the front matter, and a piece shorter than
+    smallest characters joins the one before it. [] when the file has no text."""
     import build_textbooks as B
     import open_refs_kit as G
-    body = G.docx_html(data)
+    body = G.docx_html(data, style_levels(data))
     if not re.sub(r"<[^>]+>", "", body).strip():
         return []
+    level = next((n for n in range(2, 7) if len(re.findall(rf"<h{n}>", body)) >= 2), 0)
+    if not level:
+        return [B.Page("part-1-" + B.slug(title, 40), title, body, 1)]
     parts = []
-    for part in re.split(r"(?=<h2>)", body):
+    for part in re.split(rf"(?=<h{level}>)", body):
         if not part.strip():
             continue
-        m = re.match(r"<h2>(.*?)</h2>", part)
+        m = re.match(rf"<h{level}>(.*?)</h{level}>", part)
         name = html.unescape(m.group(1)) if m else ("Front matter" if parts else title)
         if parts and len(re.sub(r"<[^>]+>", "", part)) < smallest:
             parts[-1][1] += part

@@ -103,6 +103,7 @@ def test_gutenberg_and_govinfo_by_their_address_patterns():
     assert code[1]["url"] == "https://www.govinfo.gov/content/pkg/USCODE-2023-title42.zip"
     pub = F.govinfo_formats("https://www.govinfo.gov/app/details/GOVPUB-TD-made-up1")
     assert pub == [{"url": "https://www.govinfo.gov/content/pkg/GOVPUB-TD-made-up1.zip", "kind": "zip"}]
+    assert F.govinfo_formats("https://www.govinfo.gov/content/pkg/GOVPUB-TD-made-up1.zip") == []    # its own ZIP
     assert F.sibling_formats("https://example.org/a.pdf") == []
 
 
@@ -231,3 +232,22 @@ def test_driver_lists_libretexts_otl_obp_canada():
                             {"url": "https://www.canada.ca/a.html", "format": "HTML", "language": ["en"]}]}
     assert [d["kind"] for d in M.canada_documents(record)] == ["docx", "pdf"]
     assert M.canada_files(record) == [("https://publications.gc.ca/a.pdf", "")]
+
+
+def test_word_files_own_heading_styles():
+    """A Word file whose chapters use its own style (not "Heading 1") is still split into chapters."""
+    styles = (f'<w:styles xmlns:w="{W}"><w:style w:type="paragraph" w:styleId="ChapterName"><w:name '
+              'w:val="Chapter Name"/></w:style><w:style w:type="paragraph" w:styleId="TOC1"><w:name w:val="toc 1"/>'
+              '<w:pPr><w:outlineLvl w:val="0"/></w:pPr></w:style><w:style w:type="paragraph" w:styleId="CaseHead">'
+              '<w:name w:val="Case Head"/><w:pPr><w:outlineLvl w:val="1"/></w:pPr></w:style></w:styles>')
+    body = ""
+    for name in ("Contracts", "Remedies"):
+        body += (f'<w:p><w:pPr><w:pStyle w:val="ChapterName"/></w:pPr><w:r><w:t>{name}</w:t></w:r></w:p>'
+                 f'<w:p><w:r><w:t>{"Made-up words. " * 40}</w:t></w:r></w:p>')
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("word/document.xml", f'<w:document xmlns:w="{W}"><w:body>{body}</w:body></w:document>')
+        z.writestr("word/styles.xml", styles)
+    data = buf.getvalue()
+    assert F.style_levels(data) == {"ChapterName": 1, "CaseHead": 2}        # a table of contents is never one
+    assert [p.title for p in F.word_pages(data, "Made-up Law")] == ["Contracts", "Remedies"]

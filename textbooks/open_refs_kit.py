@@ -530,10 +530,12 @@ def address_host(url):
 W_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 
 
-def docx_html(data):
-    """The HTML of a Word (.docx) file's body: headings (the "Heading 1" to "Heading 6" and "Title" styles) as
-    <h2>..<h6>, list paragraphs as list items, other paragraphs as <p>, tables as tables; the words unchanged.
-    Pictures are left out (their descriptions, when the file has them, are kept as "Picture: ...")."""
+def docx_html(data, levels=None):
+    """The HTML of a Word (.docx) file's body: headings (the "Heading 1" to "Heading 6" and "Title" styles, and the
+    file's own heading styles given in levels: {style id: level 1 to 5}, formats_kit.style_levels) as <h2>..<h6>,
+    list paragraphs as list items, other paragraphs as <p>, tables as tables; the words unchanged. Pictures are left
+    out (their descriptions, when the file has them, are kept as "Picture: ...")."""
+    levels = levels or {}
     import xml.etree.ElementTree as ET
     import zipfile
     with zipfile.ZipFile(io.BytesIO(data)) as z:
@@ -574,7 +576,7 @@ def docx_html(data):
         style = (style.get(f"{W_NS}val") if style is not None else "") or ""
         listed = el.find(f"{W_NS}pPr/{W_NS}numPr") is not None or style.lower().startswith("list")
         m = re.match(r"(?i)^(?:heading|titre|überschrift)\s*(\d)$", style)
-        level = int(m.group(1)) + 1 if m else (2 if style.lower() == "title" else 0)
+        level = int(m.group(1)) + 1 if m else (2 if style.lower() == "title" else levels.get(style, -1) + 1)
         if listed and not level:
             if not in_list:
                 out.append("<ul>")
