@@ -300,12 +300,21 @@ Where the catalogues are (release assets; the addresses always give the newest c
 `downloadable_count`); the manual records, each with its `originals`, are the `entries[]` of the collection's index
 file.
 
+Every format a publisher offers is listed (the owner's decision of 28 November 2026), in his order: a Word or other
+editable copy (`docx`, `doc`, `odt`, `rtf`) FIRST, then the PDF, then EPUB and the other book formats (braille-ready
+BRF, Kindle, DAISY, plain text), then other files (zip packages, data) and web pages last. A book is built from its
+Word copy when its publisher offers one. The shared helper is `textbooks/formats_kit.py`: it adds the formats known
+from a publisher's address patterns to every book (an Internet Archive item's file list: its uploaded files, Text PDF,
+EPUB, DAISY and OCR text; Project Gutenberg's EPUB, text and zipped HTML; a govinfo.gov package's ZIP and HTML), and
+the drivers add what their sources list (DSpace records, LibreTexts, OpenStax, the Open Textbook Library, Open Book
+Publishers, open.canada.ca, publication pages that link a Word copy). No conversions of our own are listed.
+
 Each item of `originals`:
 
 | Field | Meaning |
 | --- | --- |
 | `url` | the original's own address at the publisher (never a copy in this repository) |
-| `kind` | `pdf`, `epub`, `zip`, `html` (a web page), `csv`, `xml`, `json`, `txt`, `mp3`, `sqlite`, `jpg`, `png` ... |
+| `kind` | `docx`, `doc`, `odt`, `rtf`, `pdf`, `epub`, `brf` (braille-ready), `mobi`, `azw3`, `daisy`, `txt`, `zip`, `imscc`, `html` (a web page), `csv`, `xml`, `json`, `mp3`, `sqlite`, `jpg`, `png` ... |
 | `size` | bytes, `0` when not known |
 | `sha256` | the file's SHA-256 when the builder downloaded it, else `""` (a web page changes, so it has none) |
 | `licence` | the licence or rights as shown to the owner ("CC BY 4.0", "CC BY-NC-SA 4.0, not for commercial use, personal use only", "a US government work (public domain)", "belongs to its maker ...") |

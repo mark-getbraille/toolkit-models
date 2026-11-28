@@ -90,6 +90,7 @@ from dataclasses import dataclass, field
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import formats_kit  # noqa: E402
 import mathtext  # noqa: E402
 import military_release  # noqa: E402
 import sources  # noqa: E402
@@ -505,9 +506,10 @@ def index_page(book):
 # ====================================================================== originals (the files the book was made from)
 
 # The kind of an original file from the end of its address ("html" for a web page).
-ORIGINAL_KINDS = {".pdf": "pdf", ".epub": "epub", ".zip": "zip", ".csv": "csv", ".json": "json", ".xml": "xml",
-                  ".mp3": "mp3", ".sqlite3": "sqlite", ".txt": "txt", ".gz": "gz", ".tsv": "tsv", ".htm": "html",
-                  ".html": "html", ".cfm": "html", ".php": "html", ".aspx": "html"}
+ORIGINAL_KINDS = {".brf": "brf", ".docx": "docx", ".doc": "doc", ".odt": "odt", ".rtf": "rtf", ".mobi": "mobi",
+                  ".azw3": "azw3", ".djvu": "djvu", ".imscc": "imscc", ".pdf": "pdf", ".epub": "epub", ".zip": "zip",
+                  ".csv": "csv", ".json": "json", ".xml": "xml", ".mp3": "mp3", ".sqlite3": "sqlite", ".txt": "txt",
+                  ".gz": "gz", ".tsv": "tsv", ".htm": "html", ".html": "html", ".cfm": "html", ".php": "html", ".aspx": "html"}
 
 
 def original_kind(url):
@@ -516,6 +518,8 @@ def original_kind(url):
     path = urllib.parse.urlsplit(url).path.lower()
     if path.endswith("/pdf"):
         return "pdf"
+    if formats_kit.kind_of(path) in ("daisy", "epub", "azw3", "mobi", "txt"):   # "_daisy.zip", ".epub3.images" ...
+        return formats_kit.kind_of(path)
     ext = os.path.splitext(path)[1]
     return ORIGINAL_KINDS.get(ext, "html")
 
@@ -559,8 +563,11 @@ def download_permission(url, copy_ok, licence_text, robots=None):
 
 def originals_list(candidates, copy_ok, licence_text, robots=None):
     """The "originals" field from candidates ([{url, kind?, size?, sha256?}], the first of an address wins): each
-    {url, kind, size, sha256, licence, may_download, why} (see download_permission). Robots answers are asked once
-    per address."""
+    {url, kind, size, sha256, licence, may_download, why} (see download_permission), in the owner's order (Word and
+    other editable copies first, then PDF, EPUB and the other formats, web pages last: formats_kit.ordered). Robots
+    answers are asked once per address."""
+    candidates = formats_kit.ordered([c for c in candidates if (c or {}).get("url")],
+                                     kind=lambda c: original_kind(c.get("url", "")))
     out, seen = [], set()
     for c in candidates:
         url = (c or {}).get("url") or ""
@@ -601,6 +608,7 @@ def entry_originals(entry, robots=None):
     candidates = [dict(entry.get("original_pdf") or {}, kind="pdf"), dict(entry.get("original_epub") or {},
                                                                            kind="epub"),
                   {"url": source_address(entry.get("source", ""))}]
+    candidates = formats_kit.entry_formats(candidates)      # the other formats its addresses' patterns give
     licence = entry.get("licence", "")
     text = entry.get("licence_text") or licence_words(licence, entry.get("unchanged", False),
                                                       entry.get("personal_use", False))
@@ -654,6 +662,7 @@ def write_book(book, out_dir, date=None, versioned=False):
     <name>_<YYYY-MM>.zim (replaced by the next build in the same month: news pieces, VOA years)."""
     date = date or datetime.date.today()
     file_id = f"{book.name}.{date:%Y-%m-%d}" if versioned else f"{book.name}_{date:%Y-%m}"
+    formats_kit.expand(book)                     # every other format its publisher offers (Word first)
     book.checked_originals = originals_of(book, robots_for_originals)   # robots.txt checked once, for both uses
     w = ZimWriter()
     pages = book.pages
@@ -1387,6 +1396,9 @@ def osbooks_books(repo, pictures=False, catalogue=None, left_out=None, pin=None,
             personal_use=personal, version=version)
         if pin:
             book.published = pin[1]
+        low = cms.get("pdf_url") or ""     # OpenStax offers a smaller PDF too: both are its originals
+        if low and low != pdf:
+            book.originals.append({"url": low, "kind": "pdf", "size": head_size(low)})
         if github:                         # the book's own source: its repository (CNXML), as a zip
             book.originals.append({"url": f"https://github.com/openstax/{github}/archive/"
                                           f"{pin[0] if pin else 'HEAD'}.zip", "kind": "zip"})
@@ -1685,6 +1697,25 @@ def pdf_pages_html(pdf_path):
     return out
 
 
+def dspace_formats(site, streams, read):
+    """[{url, kind, size, english?}] of every file of a DSpace record's ORIGINAL bundle except the PDF that was read
+    (read), in the owner's order (Word first); english is True for a file whose name marks it as the English one, or
+    when the record has only one file of that kind."""
+    out = []
+    for s in streams:
+        if s.get("uuid") == read.get("uuid"):
+            continue
+        name = str(s.get("name") or "")
+        kind = formats_kit.kind_of(name)
+        if not kind:
+            continue
+        same = sum(1 for x in streams if formats_kit.kind_of(str(x.get("name") or "")) == kind)
+        out.append({"url": f"{site}/bitstreams/{s['uuid']}/download", "kind": kind,
+                    "size": int(s.get("sizeBytes") or 0),
+                    "english": same == 1 or bool(re.search(r"(?i)(\beng?\b|english|[-_]en[-_.])", name))})
+    return formats_kit.ordered(out)
+
+
 def dspace_book(entry, work, cache=None, left_out=None):
     """The Book of one reference work (a sources.DSPACE entry): its record, licence check, original PDF (downloaded
     only to read its text; the release links the official address, never a copy) and a page per chapter."""
@@ -1728,6 +1759,16 @@ def dspace_book(entry, work, cache=None, left_out=None):
                 authors=dspace_meta(item, "dc.contributor.author"),
                 published=iso_date(dspace_meta(item, "dc.date.issued")),
                 original_pdf={"url": page_url, "size": os.path.getsize(local), "sha256": file_sha256(local)})
+    # Every file of the record's ORIGINAL bundle is an original (a Word copy first, other languages' PDFs, EPUB ...);
+    # the book is made from an English Word copy when the record has one (the owner prefers Word).
+    book.originals = dspace_formats(site, streams, stream)
+    word = next((f for f in book.originals if f["kind"] == "docx" and f.get("english")), None)
+    from_word = word_copy_pages({"title": title}, [word], cache) if word else []
+    if from_word:
+        book.pages = from_word
+        book.changes = ("its Word (.docx) copy made into web pages, one per heading (the PDF and other files of its "
+                        "record are listed among the originals)")
+        return book
     for i, (chapter_title, body_html, first, last) in enumerate(pdf_pages_html(local), 1):
         if chapter_title.startswith("Pages "):
             page_title = chapter_title if last > first else f"Page {first}"
@@ -2105,6 +2146,7 @@ def archive_pdf(identifier, cache=None):
     "Text PDF", the one with the words, is preferred, then an "Additional Text PDF", which some items have instead
     beside a scanned "Image Container PDF")."""
     meta = json.loads(fetch(f"https://archive.org/metadata/{identifier}", cache))
+    formats_kit._IA_MEMO.setdefault(identifier, [f for f in meta.get("files", []) if isinstance(f, dict)])
     files = [f for f in meta.get("files", []) if f.get("name", "").lower().endswith(".pdf")]
     if not files:
         raise ValueError("the item has no PDF")
@@ -2405,6 +2447,51 @@ def kept_part(keep, part_title, text, start):
     return kept, name
 
 
+# Entries whose book must be made from the PDF itself even when a Word copy is offered: parts are cut or chosen by
+# the PDF's own bookmarks (field manuals, keep_parts), its numbered sections are found in the PDF's lines
+# (split_sections), or the military release rule reads its printed pages; "no_word" says so for any other entry.
+PDF_ONLY_FIELDS = ("distribution_a", "military", "cut_explosives", "keep_parts", "split_sections", "no_word")
+
+
+def pdf_formats(entry, pdf_url, page, cache=None):
+    """[{url, kind, size?}] of the other formats offered for an official PDF entry, Word first (formats_kit): the
+    entry's own list ("formats": addresses, (address, kind) pairs or {url, kind}; "word": the Word copy's address),
+    every format of its Internet Archive item, and the files its publication page links with the same name as the PDF
+    (report.pdf -> report.docx, report.epub) or matching the entry's "formats_like" (a regular expression, for files
+    named differently such as braille-ready volumes); the page is read only when robots.txt allows. The PDF itself is
+    not repeated (it is the book's original_pdf)."""
+    out = formats_kit.spec_formats(list(entry.get("formats") or []) + ([entry["word"]] if entry.get("word") else []))
+    if entry.get("archive"):
+        out += formats_kit.ia_formats(entry["archive"], cache)
+    elif page and page != pdf_url and formats_kit.kind_of(page) in ("", "html") and not entry.get("formats"):
+        try:
+            if allowed_by_robots(page, cache):
+                out += formats_kit.page_formats(fetch(page, cache), page, like=pdf_url,
+                                                pattern=entry.get("formats_like"))
+        except (urllib.error.URLError, OSError, ValueError):
+            pass                                  # the page could not be read: the PDF alone
+    return [f for f in formats_kit.ordered(out) if f["url"] != pdf_url]
+
+
+def word_copy_pages(entry, formats, cache=None):
+    """The pages of a PDF entry made from its Word (.docx) copy, the owner's preferred format, when one is offered,
+    robots.txt allows it and the entry may be made from it (not PDF_ONLY_FIELDS); [] otherwise. The Word original
+    gets its size and SHA-256."""
+    word = formats_kit.first_word(formats)
+    if not word or any(entry.get(k) for k in PDF_ONLY_FIELDS):
+        return []
+    try:
+        import refs_kit                           # robots.txt, and no AI-reader block or "ai-train=no" (readable)
+        if not refs_kit.readable(word["url"], cache):
+            return []
+        data = fetch(word["url"], cache, binary=True)
+        pages = formats_kit.word_pages(data, entry["title"])
+    except Exception:  # noqa: BLE001 - a Word file that cannot be read: the book is made from the PDF
+        return []
+    word["size"], word["sha256"] = len(data), hashlib.sha256(data).hexdigest()
+    return pages
+
+
 def pdfdoc_book(entry, work, cache=None, left_out=None):
     """The Book of one official PDF (a sources.PDF_DOCS entry): the PDF is found (an Internet Archive item, the
     official address in entry["pdf"], or the newest PDF on an official publication page), its licence checked (the
@@ -2468,10 +2555,12 @@ def pdfdoc_book(entry, work, cache=None, left_out=None):
     if not os.path.exists(local):
         with open(local, "wb") as f:
             f.write(fetch(pdf_url, None, binary=True))
+    formats = pdf_formats(entry, pdf_url, page, cache)       # every other format offered, Word first
+    from_word = word_copy_pages(entry, formats, cache)       # built from the Word copy when there is one
     text = PdfText(local)
     sample = range(0, text.count, max(1, text.count // 40))
     with_words = sum(1 for n in sample if len(" ".join(text.lines(n))) > 80)
-    if with_words < 0.5 * len(sample):
+    if with_words < 0.5 * len(sample) and not from_word:
         left_out.append({"title": title, "reason": "Most of its pages are scanned pictures without their words (no "
                          "text layer), so it cannot be read aloud from this copy."})
         return None
@@ -2508,6 +2597,12 @@ def pdfdoc_book(entry, work, cache=None, left_out=None):
                 "its text made into web pages, one per chapter, with each drawing's caption kept as text"
                 + ("; parts about explosives, demolition, mines and booby traps left out"
                    if entry.get("distribution_a") or entry.get("cut_explosives") else ""))
+    book.originals = formats
+    if from_word:                                # the owner prefers Word: its text, the PDF kept as an original
+        book.pages = from_word
+        book.changes = ("its Word (.docx) copy made into web pages, one per heading (the publisher's PDF and other "
+                        "formats are listed among the originals)")
+        return book
     skipped = []
     if entry.get("split_sections"):              # one page per numbered section of its own text (sections_of_pdf)
         book.pages += section_pages(text)
@@ -2963,6 +3058,9 @@ def merge(manifest_paths, existing=None, robots=None):
     for name, entry in books.items():
         if "originals" not in entry:              # built before the field existed
             books[name] = dict(entry, originals=entry_originals(entry, robots))
+        elif isinstance(entry.get("originals"), list):   # the owner's order: Word first, web pages last
+            entry["originals"] = sorted(entry["originals"], key=lambda o: formats_kit.rank(
+                (o or {}).get("kind") or original_kind((o or {}).get("url", ""))))
     seen = set()
     left = [x for x in left if not (x["title"] in seen or seen.add(x["title"]))]
     import periodicals                           # here, not at the top: periodicals imports this module

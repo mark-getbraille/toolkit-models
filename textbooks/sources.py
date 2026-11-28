@@ -537,6 +537,8 @@ NO_AUTOMATED_DOWNLOAD = {
                            "lessons come only through Kolibri Studio).",
     "www.ck12.org": "CK-12's own terms of use, not a standard open licence (ck12.org is never read here; its lessons "
                     "come only through Kolibri Studio).",
+    "www.gutenberg.org": "Project Gutenberg's robot access policy (www.gutenberg.org/policy/robot_access.html) says its "
+                         "website is for people and asks programs to use its mirrors instead.",
 }
 
 # What was looked at and not included, with the reason (shown in textbooks.json and the toolkit's manual).
@@ -719,6 +721,7 @@ PDF_DOCS += [
          licence_url="https://creativecommons.org/licenses/by-nc-nd/2.5/au/", unchanged=True, split_sections=True,
          pdf="https://iceb.org/wp-content/uploads/2025/10/Rules-of-Unified-English-Braille-2024.pdf",
          page="https://iceb.org/ueb.html", licence_page="https://iceb.org/ueb.html",
+         formats_like=r"Rules of Unified English Braille 2024_V\d+\.brf$",   # its braille-ready volumes too
          licence_text=r"Rules of Unified English Braille",
          pdf_licence_text=r"Creative\s+Commons\s+Attribution\W*Noncommercial\W*No\s+Derivative\s+Works\s+2\.5\s+"
                           r"Australia",              # (the PDF's text has an odd hyphen character there)

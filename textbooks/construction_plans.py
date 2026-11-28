@@ -75,6 +75,7 @@ import zipfile
 import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import formats_kit as F  # noqa: E402
 import practical_index as X  # noqa: E402
 import refs_kit as K  # noqa: E402
 from electronics_books import wikibook  # noqa: E402
@@ -677,53 +678,21 @@ def text_parts(local, archive="", cache=None):
 # The owner's decision of 28 November 2026: Word files are preferable to PDFs. Every format a publisher offers is
 # listed in the book's "originals" (Program Downloader's "Download original sources" reads them), an editable Word
 # copy FIRST, then the PDF, then the rest; a book is built from its Word copy when there is one (.docx).
-WORD_KINDS = ("docx", "doc", "odt", "rtf")
-FORMAT_KINDS = {".docx": "docx", ".doc": "doc", ".odt": "odt", ".rtf": "rtf", ".pdf": "pdf", ".epub": "epub",
-                "_djvu.txt": "txt"}
-
-
-def kind_of(name):
-    """The kind of an original file from its name ("docx", "pdf", "epub", "txt" for an OCR text...), "" for other
-    files (pictures, scans' raw images, the archive's own records)."""
-    low = name.lower()
-    return next((k for ext, k in FORMAT_KINDS.items() if low.endswith(ext)), "")
-
-
-def ordered(formats):
-    """The formats in the owner's order: Word copies first, then PDFs, then the rest (each once)."""
-    rank = {k: i for i, k in enumerate(WORD_KINDS + ("pdf",))}
-    seen, out = set(), []
-    for f in sorted(formats, key=lambda f: rank.get(f["kind"], len(rank))):
-        if f["url"] not in seen:
-            seen.add(f["url"])
-            out.append(f)
-    return out
+# The shared helper (formats_kit.py) holds the order and the readers; these names stay for this module's callers.
+WORD_KINDS = F.WORD_KINDS
+kind_of = F.kind_of                    # "docx", "pdf", "epub", "txt" for an OCR text ... from a file's name
+ordered = F.ordered                    # Word copies first, then PDF, EPUB and the rest, web pages last
 
 
 def ia_formats(archive, cache=None):
-    """[{url, kind, size}] of every useful format of an Internet Archive item (its file list), in the owner's order."""
-    import build_textbooks as B
-    try:
-        meta = json.loads(B.fetch(f"https://archive.org/metadata/{archive}", cache))
-    except NET_ERRORS:
-        return []
-    out = []
-    for f in meta.get("files", []):
-        name = str(f.get("name") or "")
-        if kind_of(name):
-            out.append({"url": f"https://archive.org/download/{archive}/{urllib.parse.quote(name)}",
-                        "kind": kind_of(name), "size": int(f.get("size") or 0)})
-    return ordered(out)
+    """[{url, kind, size}] of every useful format of an Internet Archive item (formats_kit.ia_formats: its uploaded
+    files and the archive's text PDF, EPUB, DAISY and OCR text), in the owner's order."""
+    return F.ia_formats(archive, cache)
 
 
 def page_formats(page_html, base):
     """[{url, kind}] of every downloadable format linked from a publication page (Word, PDF, EPUB), owner's order."""
-    out = []
-    for href in re.findall(r'href="([^"]+)"', page_html):
-        url = urllib.parse.urljoin(base, html.unescape(href))
-        if kind_of(urllib.parse.urlsplit(url).path) in WORD_KINDS + ("pdf", "epub"):
-            out.append({"url": url, "kind": kind_of(urllib.parse.urlsplit(url).path)})
-    return ordered(out)
+    return F.page_formats(page_html, base, kinds=WORD_KINDS + ("pdf", "epub"))
 
 
 def word_parts(data):

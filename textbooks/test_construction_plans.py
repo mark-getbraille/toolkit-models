@@ -294,7 +294,7 @@ def test_word_first_then_pdf_then_the_rest(monkeypatch):
                                                                      "kind": "txt"},
              {"url": "https://example.org/x.docx", "kind": "docx"}, {"url": "https://example.org/x.epub",
                                                                       "kind": "epub"}]
-    assert [f["kind"] for f in C.ordered(files)] == ["docx", "pdf", "txt", "epub"]
+    assert [f["kind"] for f in C.ordered(files)] == ["docx", "pdf", "epub", "txt"]
     assert C.kind_of("plan_djvu.txt") == "txt" and C.kind_of("plan.ODT") == "odt" and C.kind_of("x.jpg") == ""
     page = '<a href="/d/1/x.docx">Word</a><a href="/d/1/x.pdf">PDF</a><a href="/about">About</a>'
     assert [f["kind"] for f in C.page_formats(page, "https://open.alberta.ca/publications/x")] == ["docx", "pdf"]
