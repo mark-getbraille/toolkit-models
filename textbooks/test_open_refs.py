@@ -26,6 +26,7 @@ import more_refs  # noqa: E402
 import open_refs_kit as G  # noqa: E402
 import open_textbooks as OT  # noqa: E402
 import practical_index as X  # noqa: E402
+import skills_refs as SR  # noqa: E402
 import sources  # noqa: E402
 
 # module name: (module, key prefix, theme words, the word for every book)
@@ -34,6 +35,8 @@ MODULES = {
     "open_textbooks": (OT, "otext", ["otext-science", "otext-computing", "otext-open-books"], "open-textbooks"),
     "gov_refs": (GR, "govref", ["govref-health", "govref-science", "govref-safety", "govref-places"], "gov-refs"),
     "dictionary_refs": (DR, "lex", [], "dictionary-refs"),
+    "skills_refs": (SR, "skref", ["skref-govuk", "skref-computers", "skref-electronics", "skref-hobbies"],
+                    "skills-refs"),
 }
 SELF = [m for m, *_ in MODULES.values()]
 
@@ -77,7 +80,8 @@ def test_groups_exist_and_licences_are_open():
 def test_maker_specs_are_open():
     for spec in (AR.ACE_SPEC, AR.MATHCAT_SPEC, AR.DGS_SPEC, AR.WHAIKAHA_ENTRY, OT.SOCRATIC_SPEC, OT.NIST_SPEC,
                  OT.OSSU_SPEC, OT.FPB_SPEC, OT.EXERCISM_SPEC, OT.NWE_ENTRY, OT.TURING_ENTRY, GR.HSE_ENTRY,
-                 AR.CHARTER_SPEC):
+                 AR.CHARTER_SPEC, SR.SYSTEM76_SPEC, SR.COMMAND_LINE_SPEC, SR.ARDUINO_SPEC, SR.DIREWOLF_SPEC,
+                 SR.FREESEWING_SPEC):
         assert spec["group"] in sources.GROUPS
         assert B.licence_kind(B.licence_short(spec["licence"])) in ("open", "share-alike"), spec["name"]
         assert spec["description"] and spec["notice"]
@@ -366,3 +370,38 @@ def test_dictionary_parsers():
     assert heads[0][4] == ["N. existence, being.", "reality, actuality.", "V. exist, be."]
     assert DR.moby_entries("alpha,beta,gamma\nlone\nbeta,alpha\n") == {"alpha": ["beta", "gamma"], "beta": ["alpha"]}
     assert DR.gutenberg_text.__doc__
+
+
+def test_skills_details(tmp_path):
+    # GOV.UK: a guide's parts, or an answer's body
+    guide = {"details": {"parts": [{"title": "Overview", "body": "<p>Made up.</p>"}]}}
+    assert SR.govuk_page_html(guide) == "<h2>Overview</h2><p>Made up.</p>"
+    assert SR.govuk_page_html({"details": {"body": "<p>Answer.</p>"}}) == "<p>Answer.</p>"
+    paths = ["/apply-made-up", "/zebra-licence", "/0800-numbers"]
+    for piece, (kind, rule) in SR.GOVUK_PIECES.items():
+        assert kind in ("guide", "answer") and piece.startswith(kind[:5])
+    covered = {p for p in paths for _k, rule in SR.GOVUK_PIECES.values() if re.search(rule, p)}
+    assert covered == set(paths)
+    # Lichess: puzzles of a theme by rating band, the most played first, read from a zstandard CSV
+    import zstandard
+    rows = ("PuzzleId,FEN,Moves,Rating,RatingDeviation,Popularity,NbPlays,Themes,GameUrl,OpeningTags\n"
+            "a1,8/8/8/8/8/8/8/K6k w - - 0 1,a1a2 h1h2,1250,80,90,10,fork short,u,\n"
+            "a2,8/8/8/8/8/8/8/K6k b - - 0 1,h1h2 a1a2 h2h3,1290,80,90,99,fork,u,\n"
+            "a3,8/8/8/8/8/8/8/K6k w - - 0 1,a1b1 h1g1,1700,80,90,5,pin,u,\n")
+    path = tmp_path / "p.csv.zst"
+    path.write_bytes(zstandard.ZstdCompressor().compress(rows.encode()))
+    got = SR.puzzle_rows(str(path), "fork")
+    assert [(b, r["PuzzleId"]) for b, r in got] == [(1200, "a2"), (1200, "a1")]
+    page = SR.puzzle_html(got[0][1])
+    assert "Black plays h1h2" in page and "Solution (find it first): a1a2 h2h3" in page
+    # the Kiwix libraries are labelled, not rebuilt; the new Stack Exchange sites are reference only
+    import stack_exchange as SE
+    assert set(SR.KIWIX_LABELS) <= set(more_refs.kiwix_labels())
+    assert "puzzling.stackexchange.com_en_all" in SE.KIWIX_REFERENCE_ONLY
+    assert len(SE.SITES) == len({s["kiwix"] for s in SE.SITES})
+    # SparkFun is read from each tutorial's single-page view; KiCad and the Carpentries check each page's line
+    sparkfun = SR.COLLECTION.guides["sparkfun_tutorials"]
+    assert re.sub(*sparkfun["fetch_as"], "https://learn.sparkfun.com/tutorials/x") == \
+        "https://learn.sparkfun.com/tutorials/x/all"
+    assert SR.COLLECTION.guides["kicad_manuals"]["page_mark"]
+    assert SR.COLLECTION.guides["tails_documentation"]["group"] == "privacy"

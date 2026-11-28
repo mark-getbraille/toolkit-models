@@ -147,6 +147,28 @@ SUBJECTS = [
         ("boardgames.stackexchange.com_en_all", "Board and Card Games", "rules and play of board and card games",
          "103 MB"),
         ("chess.stackexchange.com_en_all", "Chess", "chess rules, openings and play", "78 MB")]),
+    # Added on 2026-11-28 from the skills research note (Kiwix's sizes as that note gives them).
+    ("Games, sports, making and technical hobbies", [
+        ("puzzling.stackexchange.com_en_all", "Puzzling", "puzzles and riddles, and how to solve them", "590 MB"),
+        ("rpg.stackexchange.com_en_all", "Role-playing Games", "tabletop role-playing game rules and play", "340 MB"),
+        ("gaming.stackexchange.com_en_all", "Arqade (video games)", "video games and how to play them", "810 MB"),
+        ("bricks.stackexchange.com_en_all", "Bricks", "LEGO and other building bricks", "160 MB"),
+        ("sports.stackexchange.com_en_all", "Sports", "rules and play of sports", "40 MB"),
+        ("martialarts.stackexchange.com_en_all", "Martial Arts", "martial arts training and practice", "30 MB"),
+        ("retrocomputing.stackexchange.com_en_all", "Retrocomputing", "old computers and their programs", "130 MB"),
+        ("networkengineering.stackexchange.com_en_all", "Network Engineering", "networks, routers and switches",
+         "130 MB"),
+        ("robotics.stackexchange.com_en_all", "Robotics", "building and programming robots", "240 MB"),
+        ("engineering.stackexchange.com_en_all", "Engineering", "practical engineering questions", "260 MB"),
+        ("iot.stackexchange.com_en_all", "Internet of Things", "smart devices and home automation", "20 MB"),
+        ("video.stackexchange.com_en_all", "Video Production", "recording and editing video", "80 MB"),
+        ("aviation.stackexchange.com_en_all", "Aviation", "aircraft, flying and air travel", "510 MB"),
+        ("emacs.stackexchange.com_en_all", "Emacs", "the Emacs editor (and Emacspeak)", "150 MB"),
+        ("vi.stackexchange.com_en_all", "Vi and Vim", "the Vi and Vim editors", "90 MB"),
+        ("tex.stackexchange.com_en_all", "TeX - LaTeX", "LaTeX and TeX, useful for maths transcription", "4.5 GB"),
+        ("opensource.stackexchange.com_en_all", "Open Source", "open-source licences and projects", "30 MB"),
+        ("pm.stackexchange.com_en_all", "Project Management", "planning and running projects", "50 MB"),
+        ("elementaryos.stackexchange.com_en_all", "elementary OS", "the elementary OS Linux system", "60 MB")]),
 ]
 
 SITES = [dict(kiwix=n, name=t, what=w, size=s, subject=subj, reference_only=True, notice=REFERENCE_ONLY_NOTICE,
