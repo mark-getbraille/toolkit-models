@@ -141,9 +141,34 @@ def place_manifest(manifest, assets, limit=SHELF_LIMIT, full=()):
 
 # ====================================================================== talking to GitHub (through gh)
 
-def run_gh(args, check=True):
-    """Run gh with these arguments; (return code, output, error words)."""
-    out = subprocess.run(["gh", *args], capture_output=True, text=True)
+TRANSIENT = ("HTTP 500", "HTTP 502", "HTTP 503", "HTTP 504", "couldn't respond to your request in time",
+             "timed out", "connection reset")
+
+
+def _is_read(args):
+    """True for a gh call that only reads (gh api without a method other than GET): safe to repeat."""
+    if not args or args[0] != "api":
+        return False
+    for i, a in enumerate(args):
+        if a in ("-X", "--method") and i + 1 < len(args) and args[i + 1].upper() != "GET":
+            return False
+        if a.startswith("--method=") and a.split("=", 1)[1].upper() != "GET":
+            return False
+    return True
+
+
+def run_gh(args, check=True, tries=5, sleep=time.sleep):
+    """Run gh with these arguments; (return code, output, error words). A read that meets one of GitHub's
+    temporary errors (500/502/503/504, a time-out) is tried again after 5, 15, 45 and 120 seconds, because
+    GitHub sometimes cannot list a repository with many releases in one go; writes are never repeated."""
+    waits = (5, 15, 45, 120)
+    for attempt in range(tries):
+        out = subprocess.run(["gh", *args], capture_output=True, text=True)
+        if not out.returncode or not _is_read(args) or attempt == tries - 1:
+            break
+        if not any(t.lower() in (out.stderr or "").lower() for t in TRANSIENT):
+            break
+        sleep(waits[min(attempt, len(waits) - 1)])
     if check and out.returncode:
         raise ShelfError(f"gh {' '.join(args[:3])} failed: {out.stderr.strip()[-500:]}")
     return out.returncode, out.stdout, out.stderr
@@ -159,7 +184,7 @@ class GitHub:
 
     def releases(self):
         """{tag: {file name: {"id", "size", "created", "digest"}}} of every release (every page)."""
-        _c, out, _e = run_gh(["api", f"repos/{self.repo}/releases?per_page=100", "--paginate", "--jq",
+        _c, out, _e = run_gh(["api", f"repos/{self.repo}/releases?per_page=30", "--paginate", "--jq",
                               '.[] | {tag: .tag_name, assets: [.assets[] | {name, id, size, created: .created_at, '
                               'digest: (.digest // "")}]}'])
         found = {}
