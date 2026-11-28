@@ -604,6 +604,55 @@ def ia_files(fetch, identifier):
     return (pdfs[0][1], pdfs[0][2], text) if pdfs else ("", 0, text)
 
 
+# The owner's decision of 28 November 2026: keep EVERY format a publisher offers as an original, Word and other
+# editable copies first, then PDF, then the other book formats; other files after them and web pages last. The
+# Internet Archive's own copies of an item worth keeping besides its PDF and OCR text (its "format" names); its
+# greyscale and JPEG copies of the same scan, page pictures and records are not formats and are left out.
+FORMAT_ORDER = ("docx", "doc", "odt", "rtf", "pdf", "epub", "brf", "azw3", "mobi", "daisy", "txt")
+IA_MORE_FORMATS = {"EPUB": "epub", "Daisy": "daisy", "DAISY": "daisy", "Kindle": "mobi", "MOBI": "mobi",
+                   "Microsoft Word": "docx", "Word Document": "doc", "Rich Text Format": "rtf",
+                   "OpenDocument Text": "odt"}
+UPLOADED_KINDS = {".docx": "docx", ".doc": "doc", ".odt": "odt", ".rtf": "rtf", ".epub": "epub", ".pdf": "pdf"}
+
+
+def format_rank(kind):
+    """Where an original's kind goes in the owner's order (smaller first): Word, PDF, EPUB and the other book
+    formats, then other files (pictures, data), web pages last."""
+    kind = (kind or "").lower()
+    if kind in FORMAT_ORDER:
+        return FORMAT_ORDER.index(kind)
+    return len(FORMAT_ORDER) + (2 if kind in ("html", "page") else 1)
+
+
+def ia_formats(fetch, identifier, skip=()):
+    """[{url, kind, size}] of the other formats an Internet Archive item offers besides the files in skip (the PDF
+    and OCR text already listed): its EPUB, DAISY and Kindle copies and every uploaded Word, EPUB or PDF file, in the
+    owner's order; files marked private (lending only) are left out. The item's metadata is the one ia_files read
+    (kept by the fetcher), so this asks nothing new."""
+    meta = fetch.json(f"https://archive.org/metadata/{urllib.parse.quote(identifier)}")
+    base = f"https://archive.org/download/{urllib.parse.quote(identifier)}/"
+    out = []
+    for f in meta.get("files") or []:
+        name = str(f.get("name") or "")
+        if not name or name in skip or f.get("private") in (True, "true") or \
+                re.search(r"(_bw|_jpg|_text)\.pdf$", name, re.I):
+            continue
+        kind = IA_MORE_FORMATS.get(str(f.get("format") or ""))
+        if not kind and f.get("source") == "original":
+            kind = UPLOADED_KINDS.get(os.path.splitext(name.lower())[1], "")
+        if kind:
+            out.append({"url": base + urllib.parse.quote(name), "kind": kind, "size": int(f.get("size") or 0)})
+    return sorted(out, key=lambda x: format_rank(x["kind"]))
+
+
+def more_formats(fetch, identifier, pdf, text):
+    """ia_formats of an item, [] when its metadata cannot be read now (the manual keeps its PDF and text)."""
+    try:
+        return ia_formats(fetch, identifier, (pdf, text))
+    except (RuntimeError, OutOfTime, ValueError, KeyError):
+        return []
+
+
 # Canadian certification numbers (ISED, formerly Industry Canada): "IC: 4492A-XYZ123", "IC 4492A-XYZ123",
 # "ISED: 4492A-XYZ123": a company number of up to 5 digits with an optional letter, a hyphen, a product number of up
 # to 11 letters and digits. The SAME rule as app/toolkit/manuals/ised.py in the toolkit (mark-getbraille/
@@ -663,6 +712,7 @@ def ia_fill(fetch, entries):
                 m.update(url=base + urllib.parse.quote(pdf), kind="pdf", size=size)
             if text:
                 m["text_url"] = base + urllib.parse.quote(text)
+            m["formats"] = more_formats(fetch, m["ia"], pdf, text)     # its EPUB, DAISY, Word ... too
             done += 1
     return done
 
@@ -1224,6 +1274,7 @@ def public_manual_entries(fetch, docs):
                         "manuals": [{"title": doc["name"], "url": base + urllib.parse.quote(pdf), "page": page,
                                      "kind": "pdf", "ia": doc["ia"], "size": size, "document": "manual",
                                      "text_url": base + urllib.parse.quote(text) if text else "",
+                                     "formats": more_formats(fetch, doc["ia"], pdf, text),
                                      **release_fields(rule),
                                      "rights": "a US government work (public domain)",
                                      "source": "Internet Archive"}]})
@@ -1268,6 +1319,7 @@ def public_guide_entries(fetch, guides, key):
                         "manuals": [{"title": doc["title"], "url": base + urllib.parse.quote(pdf), "page": page,
                                      "kind": "pdf", "ia": doc["ia"], "size": size, "document": "guide",
                                      "text_url": base + urllib.parse.quote(text) if text else "",
+                                     "formats": more_formats(fetch, doc["ia"], pdf, text),
                                      **fields,
                                      "rights": "a US government work (public domain)",
                                      "source": "Internet Archive"}]})
@@ -1577,7 +1629,7 @@ OPEN_RIGHTS = re.compile(r"public domain|government work|\bcc0\b|creativecommons
                          r"\bcc[ -]by\b|open government licen[cs]e|\bodbl\b|\bl?gpl\b|"
                          r"gnu (?:lesser |library )?general public licen[cs]e|\bgnu l?gpl\b", re.I)
 NON_COMMERCIAL = re.compile(r"\bnc\b|non-?commercial|by-nc", re.I)
-ORIGINAL_KINDS = {"pdf": "pdf", "txt": "txt", "jpg": "jpg", "jpeg": "jpg", "png": "png", "gif": "gif",
+ORIGINAL_KINDS = {"brf": "brf", "odt": "odt", "rtf": "rtf", "mobi": "mobi", "azw3": "azw3", "pdf": "pdf", "txt": "txt", "jpg": "jpg", "jpeg": "jpg", "png": "png", "gif": "gif",
                   "svg": "svg", "webp": "webp", "zip": "zip", "csv": "csv", "json": "json", "xml": "xml",
                   "epub": "epub", "doc": "doc", "docx": "docx", "news": "txt"}
 # Hosts whose terms forbid or limit downloads by programs even where robots.txt would allow them (with the reason).
@@ -1616,19 +1668,26 @@ def download_permission(url, rights, robots=None):
 
 
 def entry_originals(entry, robots=None):
-    """The "originals" of one index entry: each manual's file (or page) and its text file, the product's page and its
-    thumbnail's source, each {url, kind, size, sha256 (""), licence, may_download, why} (download_permission);
-    an address is listed once. A link-only document (document_entries, or a personal-use military manual whose
-    link_reason says why) is never marked for downloading."""
+    """The "originals" of one index entry: each manual's file (or page), its text file and its other formats (an
+    Internet Archive item's EPUB, DAISY, Word ...: "formats"), the product's page and its thumbnail's source, in the
+    owner's order (Word first, web pages last: format_rank), each {url, kind, size, sha256 (""), licence,
+    may_download, why} (download_permission); an address is listed once. A link-only document (document_entries, or a
+    personal-use military manual whose link_reason says why, with its text and other formats) is never marked for
+    downloading."""
     candidates, link_only = [], {}
     for m in entry.get("manuals") or []:
         rights = m.get("rights", "")
         url = m.get("url") or m.get("page") or ""
-        if m.get("link_only"):
-            link_only[url] = m.get("link_reason", "")
-        candidates.append((url, original_kind(url, m.get("kind", "")), int(m.get("size") or 0), rights))
+        files = [(url, original_kind(url, m.get("kind", "")), int(m.get("size") or 0), rights)]
         if m.get("text_url"):
-            candidates.append((m["text_url"], "txt", 0, rights))
+            files.append((m["text_url"], "txt", 0, rights))
+        files += [(f["url"], f.get("kind") or original_kind(f["url"]), int(f.get("size") or 0), rights)
+                  for f in m.get("formats") or [] if isinstance(f, dict) and f.get("url")]   # every other format
+        if m.get("link_only"):                    # the manual's text and other formats are link-only with it
+            for f in files:
+                link_only[f[0]] = m.get("link_reason", "")
+        candidates += files
+    candidates.sort(key=lambda c: format_rank(c[1]))     # the owner's order: Word first, web pages last
     page_rights = entry.get("licence") or ("CC0 (Wikidata)" if "CC0" in str(entry.get("source", "")) else "") or \
         next((m.get("rights", "") for m in entry.get("manuals") or []), "")
     if entry.get("page"):
