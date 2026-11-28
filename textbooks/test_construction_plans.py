@@ -11,9 +11,10 @@ the USDA titles go to the right theme; that Tesseract's TSV is cleaned to real w
 "Text read by machine from the drawing; check measurements."; that a plan set's book carries each plan's original PDF
 and links it (made-up PDF); that a single scanned book without words is read by machine instead of refused, with its
 PDF inside; that the NDSU, NPS and Forest Service lists are read right from made-up pages; that the index is made
-offline with keys the library has (by reference, nothing downloaded twice); that the licence lines, ALLOWED and the
-NOT_INCLUDED rows (each with an address, building codes among them) reach sources.py; and that the workflow installs
-Tesseract only for cplan: keys.
+offline with keys the library has (by reference, nothing downloaded twice); that every offered format is listed in
+"originals" with a Word copy first, then the PDF, and a .docx copy is built from; that the licence lines, ALLOWED
+and the NOT_INCLUDED rows (each with an address, building codes among them) reach sources.py; and that the
+workflow installs Tesseract only for cplan: keys.
 
 Run it from the repository's folder:   python3 -m pytest textbooks/test_construction_plans.py
 """
@@ -273,3 +274,57 @@ def test_workflow_installs_tesseract_for_cplan_only():
     step = re.search(r"- name: Install Tesseract OCR.*?run: ([^\n]+)", text, re.S)
     assert step and "tesseract-ocr" in step.group(1)
     assert "if: startsWith(matrix.key, 'cplan:')" in step.group(0)
+
+
+def made_up_docx():
+    """A tiny made-up Word file: a heading and a paragraph."""
+    import io
+    import zipfile
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("word/document.xml", '<w:document><w:body><w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr>'
+                   '<w:r><w:t>Framing the walls</w:t></w:r></w:p><w:p><w:r><w:t>Made-up words about studs and '
+                   'plates, long enough to be a chapter of its own in this made-up file.</w:t></w:r></w:p>'
+                   '</w:body></w:document>')
+    return buf.getvalue()
+
+
+def test_word_first_then_pdf_then_the_rest(monkeypatch):
+    files = [{"url": "https://example.org/x.pdf", "kind": "pdf"}, {"url": "https://example.org/x_djvu.txt",
+                                                                     "kind": "txt"},
+             {"url": "https://example.org/x.docx", "kind": "docx"}, {"url": "https://example.org/x.epub",
+                                                                      "kind": "epub"}]
+    assert [f["kind"] for f in C.ordered(files)] == ["docx", "pdf", "txt", "epub"]
+    assert C.kind_of("plan_djvu.txt") == "txt" and C.kind_of("plan.ODT") == "odt" and C.kind_of("x.jpg") == ""
+    page = '<a href="/d/1/x.docx">Word</a><a href="/d/1/x.pdf">PDF</a><a href="/about">About</a>'
+    assert [f["kind"] for f in C.page_formats(page, "https://open.alberta.ca/publications/x")] == ["docx", "pdf"]
+    book = B.Book(name="x", title="x", subject="x", level="reference", group="construction_plans", publisher="x",
+                  country="x", licence=C.US_GOV, licence_url="x", source="x",
+                  original_pdf={"url": "https://example.org/x.pdf", "size": 5, "sha256": "ab"})
+    monkeypatch.setattr(B, "fetch", lambda url, cache=None, binary=False: made_up_docx())
+    parts = C.apply_formats(book, files)
+    assert [o["kind"] for o in book.originals][:2] == ["docx", "pdf"] and not book.original_pdf
+    assert book.originals[0]["sha256"] and parts and parts[-1][0] == "Framing the walls"
+    listed = B.originals_of(book, robots=lambda url: True)
+    assert [o["kind"] for o in listed][:2] == ["docx", "pdf"] and all("may_download" in o for o in listed)
+    plain = B.Book(name="y", title="y", subject="y", level="reference", group="construction_plans", publisher="y",
+                   country="y", licence=C.US_GOV, licence_url="y", source="y",
+                   original_pdf={"url": "https://example.org/y.pdf"})
+    assert C.apply_formats(plain, [{"url": "https://example.org/y.epub", "kind": "epub"}]) == []
+    assert plain.original_pdf and plain.originals == [{"url": "https://example.org/y.epub", "kind": "epub"}]
+
+
+def test_plan_set_builds_from_word_when_offered(monkeypatch, tmp_path):
+    monkeypatch.setattr(B, "allowed_by_robots", lambda url, cache=None: True)
+    monkeypatch.setattr(B, "fetch", lambda url, cache=None, binary=False:
+                        made_up_docx() if url.endswith(".docx") else b"%PDF-1.4 made-up")
+    monkeypatch.setattr(C, "ia_formats", lambda archive, cache=None: [
+        {"url": "https://archive.org/download/m/m.docx", "kind": "docx"},
+        {"url": "https://archive.org/download/m/m.pdf", "kind": "pdf"}])
+    monkeypatch.setattr(C, "text_parts", lambda *a, **k: (_ for _ in ()).throw(AssertionError("PDF text read")))
+    items = [dict(title="Made-up cabin", url="https://archive.org/download/m/m.pdf", archive="m",
+                  page="https://archive.org/details/m")]
+    spec = dict(C.SETS["usda_plans"], title="Made-up", description="Made up.")
+    book = C.bundle_book("usda_plans:houses", spec, items, str(tmp_path), None, [])
+    assert "studs and plates" in " ".join(p.body for p in book.pages) and book.resources
+    assert [o["kind"] for o in book.originals] == ["docx", "pdf"]

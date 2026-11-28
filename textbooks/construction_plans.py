@@ -10,6 +10,10 @@ The owner's decisions, in plain words:
   - A scanned drawing with no text layer gets a page of text read by machine (OCR, with Tesseract, Apache-2.0, which
     the build machine installs: .github/workflows/textbooks.yml), marked OCR_MARK: "Text read by machine from the
     drawing; check measurements." For a scanned book on the Internet Archive its own OCR text is used instead.
+  - Word files are preferable to PDFs (28 November 2026): every format a publisher offers is listed in the book's
+    "originals" (Program Downloader's "Download original sources" reads them), a Word copy (DOCX, DOC, ODT, RTF)
+    FIRST, then the PDF, then the rest (EPUB, the Internet Archive's OCR text); a book or plan with a .docx copy is
+    built from it. Most of these publishers offer only PDFs (checked 2026-11-28).
   - Building codes are left out (NOT_INCLUDED says why); the 1920s Department of Commerce recommendations are kept as
     history, marked as not a code in force.
   - Only clearly redistributable sources (the research notes' group A): US government works, works published before
@@ -54,7 +58,9 @@ Run from the repository's folder:
   python3 textbooks/construction_plans.py --list construction-plans
 """
 
+import hashlib
 import html
+import http.client
 import json
 import os
 import re
@@ -65,6 +71,7 @@ import tempfile
 import time
 import urllib.error
 import urllib.parse
+import zipfile
 import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -76,6 +83,8 @@ from old_ia_books import OLD_LICENCE, OLD_URL, old_book  # noqa: E402
 GROUP = "construction_plans"
 GROUPS = {GROUP: "Construction plans and building resources"}
 PREFIX = "cplan"
+# What a request to a site may raise when the network or the site fails (a cut-off answer is http.client's).
+NET_ERRORS = (urllib.error.URLError, OSError, ValueError, http.client.HTTPException)
 
 # ====================================================================== the owner's rules, as numbers and words
 
@@ -615,14 +624,14 @@ def ia_ocr_text(archive, cache=None):
     import build_textbooks as B
     try:
         meta = json.loads(B.fetch(f"https://archive.org/metadata/{archive}", cache))
-    except (urllib.error.URLError, OSError, ValueError):
+    except NET_ERRORS:
         return ""
     name = next((f["name"] for f in meta.get("files", []) if str(f.get("name", "")).endswith("_djvu.txt")), "")
     if not name:
         return ""
     try:
         return B.fetch(f"https://archive.org/download/{archive}/{urllib.parse.quote(name)}", cache)
-    except (urllib.error.URLError, OSError):
+    except (urllib.error.URLError, OSError, http.client.HTTPException):
         return ""
 
 
@@ -661,6 +670,93 @@ def text_parts(local, archive="", cache=None):
         return [("", "<p>This drawing has no words in its PDF, and this build had no OCR program to read it; open "
                      "the original PDF.</p>")]
     return [("", f"<p>This scan of {count} pages has no words in its PDF; open the original PDF.</p>")]
+
+
+# ====================================================================== every format offered, Word first
+
+# The owner's decision of 28 November 2026: Word files are preferable to PDFs. Every format a publisher offers is
+# listed in the book's "originals" (Program Downloader's "Download original sources" reads them), an editable Word
+# copy FIRST, then the PDF, then the rest; a book is built from its Word copy when there is one (.docx).
+WORD_KINDS = ("docx", "doc", "odt", "rtf")
+FORMAT_KINDS = {".docx": "docx", ".doc": "doc", ".odt": "odt", ".rtf": "rtf", ".pdf": "pdf", ".epub": "epub",
+                "_djvu.txt": "txt"}
+
+
+def kind_of(name):
+    """The kind of an original file from its name ("docx", "pdf", "epub", "txt" for an OCR text...), "" for other
+    files (pictures, scans' raw images, the archive's own records)."""
+    low = name.lower()
+    return next((k for ext, k in FORMAT_KINDS.items() if low.endswith(ext)), "")
+
+
+def ordered(formats):
+    """The formats in the owner's order: Word copies first, then PDFs, then the rest (each once)."""
+    rank = {k: i for i, k in enumerate(WORD_KINDS + ("pdf",))}
+    seen, out = set(), []
+    for f in sorted(formats, key=lambda f: rank.get(f["kind"], len(rank))):
+        if f["url"] not in seen:
+            seen.add(f["url"])
+            out.append(f)
+    return out
+
+
+def ia_formats(archive, cache=None):
+    """[{url, kind, size}] of every useful format of an Internet Archive item (its file list), in the owner's order."""
+    import build_textbooks as B
+    try:
+        meta = json.loads(B.fetch(f"https://archive.org/metadata/{archive}", cache))
+    except NET_ERRORS:
+        return []
+    out = []
+    for f in meta.get("files", []):
+        name = str(f.get("name") or "")
+        if kind_of(name):
+            out.append({"url": f"https://archive.org/download/{archive}/{urllib.parse.quote(name)}",
+                        "kind": kind_of(name), "size": int(f.get("size") or 0)})
+    return ordered(out)
+
+
+def page_formats(page_html, base):
+    """[{url, kind}] of every downloadable format linked from a publication page (Word, PDF, EPUB), owner's order."""
+    out = []
+    for href in re.findall(r'href="([^"]+)"', page_html):
+        url = urllib.parse.urljoin(base, html.unescape(href))
+        if kind_of(urllib.parse.urlsplit(url).path) in WORD_KINDS + ("pdf", "epub"):
+            out.append({"url": url, "kind": kind_of(urllib.parse.urlsplit(url).path)})
+    return ordered(out)
+
+
+def word_parts(data):
+    """[(chapter title, HTML)] of a Word (.docx) file: its text split at its Heading 1 paragraphs (the survival
+    module's reader of Word files, survival.py)."""
+    import survival as SV
+    paragraphs, _words = SV.docx_paragraphs(data)
+    return [(title, SV.paragraphs_html(paras)) for title, paras in SV.split_chapters(paragraphs)]
+
+
+def apply_formats(book, formats, cache=None):
+    """List every format in book.originals in the owner's order. When a Word copy is offered it comes first, the PDF
+    moves after it (book.original_pdf is emptied, since textbooks.json lists original_pdf before everything), and a
+    .docx is read for the book's words: returns its parts ([] when no .docx could be read)."""
+    import build_textbooks as B
+    formats = [dict(f) for f in formats]
+    words = [f for f in formats if f["kind"] in WORD_KINDS]
+    if not words:
+        book.originals = ordered(formats + list(book.originals))
+        return []
+    pdf = [dict(book.original_pdf, kind="pdf")] if book.original_pdf.get("url") else []
+    book.originals = ordered(words + pdf + formats + list(book.originals))
+    book.original_pdf = {}
+    docx = next((f for f in words if f["kind"] == "docx"), None)
+    if not docx:
+        return []
+    try:
+        data = B.fetch(docx["url"], cache, binary=True)
+        docx["sha256"] = hashlib.sha256(data).hexdigest()
+        docx["size"] = len(data)
+        return word_parts(data)
+    except NET_ERRORS + (KeyError, zipfile.BadZipFile):
+        return []
 
 
 # ====================================================================== the original PDF inside the book
@@ -727,6 +823,17 @@ class PlanCollection(K.Collection):
         if book is None:
             return None
         url = book.original_pdf.get("url") or entry.get("pdf") or book.source
+        if entry.get("archive"):
+            formats = ia_formats(entry["archive"], cache)
+        elif entry.get("page") and not entry.get("pdf"):
+            formats = page_formats(B.fetch(entry["page"], cache), entry["page"])
+        else:
+            formats = []
+        from_word = apply_formats(book, formats, cache)
+        if from_word:                                   # built from the publisher's Word copy
+            book.pages = [B.Page(f"part-{i}-{B.slug(t, 40)}", t, body, i, "") for i, (t, body) in
+                          enumerate(from_word[:limit] if limit else from_word, 1)]
+            book.changes = "its Word (.docx) text made into web pages, one per chapter; the original PDF carried"
         link = attach(book, local, entry["name"], url, [0])
         book.pages.insert(0, B.Page("original-pdf", "The original PDF", link + "<p>The pages after this one are "
                                     "its text.</p>", 0, ""))
@@ -779,10 +886,11 @@ def bundle_book(name, spec, items, work, cache=None, left_out=None, limit=None):
             continue
         n += 1
         label = f"{n:03d}-{B.slug(item['title'], 50)}"
+        formats = ia_formats(item["archive"], cache) if item.get("archive") else [{"url": url, "kind": "pdf"}]
         try:
             local = download(url, work, label, cache)
-            parts = text_parts(local, item.get("archive", ""), cache)
-        except (urllib.error.URLError, OSError, ValueError, RuntimeError) as e:
+            parts = item_word_parts(formats, cache) or text_parts(local, item.get("archive", ""), cache)
+        except (urllib.error.URLError, OSError, ValueError, RuntimeError, http.client.HTTPException) as e:
             left_out.append({"title": item["title"], "reason": f"Its PDF could not be read ({B.hide_keys(e)})."})
             continue
         head = "".join(f"<p>{B.esc(x)}</p>" for x in (item.get("about"), item.get("year") and
@@ -793,13 +901,26 @@ def bundle_book(name, spec, items, work, cache=None, left_out=None, limit=None):
             title = item["title"] if j == 1 or not part else f"{item['title']}: {part}"
             book.pages.append(B.Page(f"plan-{n:03d}-{j}-{B.slug(item['title'], 40)}", title,
                                      (head if j == 1 else "") + body, n, item.get("unit", "")))
-        book.originals.append({"url": url, "kind": "pdf"})
+        book.originals += ordered([f for f in formats if f["kind"] in WORD_KINDS] + [{"url": url, "kind": "pdf"}] +
+                                  formats)
         try:
             os.remove(local)                                    # keep the build machine's disk free
         except OSError:
             pass
     book.published = ""
     return book
+
+
+def item_word_parts(formats, cache=None):
+    """The words of one plan from its Word (.docx) copy when its publisher offers one ([] otherwise)."""
+    import build_textbooks as B
+    docx = next((f for f in formats if f["kind"] == "docx"), None)
+    if not docx:
+        return []
+    try:
+        return word_parts(B.fetch(docx["url"], cache, binary=True))
+    except NET_ERRORS + (KeyError, zipfile.BadZipFile):
+        return []
 
 
 def _first(value):
@@ -949,7 +1070,7 @@ def ut_items(piece, cache=None):
         for cat in NDSU_CATEGORIES:
             for row in ndsu_rows(cat, cache):
                 titles.setdefault(row["number"], row)
-    except (urllib.error.URLError, OSError, ValueError):
+    except NET_ERRORS:
         titles = {}
     out = []
     for number, url in ut_media(cache):
@@ -1006,7 +1127,7 @@ def ndsu_items(category, cache=None):
     (the other numbers are the Midwest Plan Service's and NDSU's own, not built: NOT_INCLUDED)."""
     try:
         ut = {n.split("-")[0] for n, _u in ut_media(cache)}
-    except (urllib.error.URLError, OSError, ValueError):
+    except NET_ERRORS:
         ut = set()
     out, seen = [], set()
     for row in ndsu_rows(category, cache):
@@ -1114,14 +1235,17 @@ def habs_items(piece, cache=None):
                                                                 "sp": page, "fa": "online-format:pdf"}))
         if not B.allowed_by_robots(url, cache):
             break
-        results = json.loads(B.fetch(url, cache)).get("results") or []
+        try:
+            results = json.loads(B.fetch(url, cache)).get("results") or []
+        except NET_ERRORS:                                  # a cut-off answer: keep what was found so far
+            break
         for r in results:
             item_url = str(r.get("id") or r.get("url") or "").replace("http://", "https://", 1)
             if "/item/" not in item_url or len(out) >= HABS_MAX:
                 continue
             try:
                 item = json.loads(B.fetch(item_url.rstrip("/") + "/?fo=json", cache))
-            except (urllib.error.URLError, OSError, ValueError):
+            except NET_ERRORS:
                 continue
             pdf = ""
             for res in item.get("resources") or []:
@@ -1167,7 +1291,7 @@ def _safe_archive_pdf(ident, cache=None):
     import build_textbooks as B
     try:
         return B.archive_pdf(ident, cache)[0]
-    except (urllib.error.URLError, OSError, ValueError):
+    except NET_ERRORS:
         return ""
 
 
@@ -1615,6 +1739,8 @@ LICENCE_LINES = {
     "cplan_ocr": "Text read by machine from drawings without a text layer: Tesseract OCR (Apache-2.0), installed on "
                  "the build machine only for cplan: keys (.github/workflows/textbooks.yml); nothing of it is "
                  "copied into the repository or the books. Each such page says \"" + OCR_MARK + "\"",
+    "cplan_originals": "Every format each publisher offers is listed in \"originals\", Word copies first, then the "
+                       "PDF, then EPUB and OCR text (the owner's decision of 2026-11-28); a .docx copy is built from.",
     "cplan_index": "The index (cplan:index) is the toolkit's own facts and links, CC0.",
 }
 
