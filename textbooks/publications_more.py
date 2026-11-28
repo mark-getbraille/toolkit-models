@@ -41,6 +41,7 @@ import xml.etree.ElementTree as ET
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import build_textbooks as B  # noqa: E402
+import formats_kit as F  # noqa: E402
 import periodicals as P  # noqa: E402
 
 US_GOV, US_GOV_URL = P.US_GOV, P.US_GOV_URL
@@ -145,29 +146,55 @@ CANADA_TOPICS = {
     "veterans": ("Veterans and their families (Veterans Affairs Canada)", "organization:vac-acc"),
     "law": ("Law and justice (Justice Canada)", "organization:jus"),
 }
-# Which files are taken: the PDF document files of a publication record, on a Government of Canada host. The
-# record's licence (the Open Government Licence - Canada, which allows commercial use) covers the publication. Web
-# pages (HTML) are NOT taken: the canada.ca web pages and the departments' sites are under their own terms, which
-# allow only non-commercial reproduction. Copies in web archives are not taken either.
+# Which files are taken: the document files of a publication record (Word, PDF, EPUB, text: CANADA_FORMATS), on a
+# Government of Canada host. The record's licence (the Open Government Licence - Canada, which allows commercial use)
+# covers the publication. Web pages (HTML) are NOT taken: the canada.ca web pages and the departments' sites are
+# under their own terms, which allow only non-commercial reproduction. Copies in web archives are not taken either.
 CANADA_HOST = re.compile(r"(^|\.)(canada\.ca|gc\.ca)$")
 CANADA_NOT_HOST = re.compile(r"wayback|webarchive|archive")
 
 
-def canada_files(record):
-    """[(address, name)] of the English PDF document files of an open.canada.ca publication record, on Government of
-    Canada hosts (relative addresses are files deposited on open.canada.ca)."""
+# The document formats of a record that are taken (the owner's decision of 28 November 2026: every format offered,
+# Word first, and the item made from its Word copy when there is one), with their kinds.
+CANADA_FORMATS = {"DOCX": "docx", "DOC": "doc", "ODT": "odt", "RTF": "rtf", "PDF": "pdf", "EPUB": "epub",
+                  "TXT": "txt"}
+
+
+def canada_documents(record):
+    """[{url, name, kind}] of the English document files of an open.canada.ca publication record (CANADA_FORMATS), on
+    Government of Canada hosts (relative addresses are files deposited on open.canada.ca), Word copies first."""
     out = []
     for r in record.get("resources") or []:
         url = str(r.get("url") or "")
-        if str(r.get("format", "")).upper() != "PDF" or "en" not in str(r.get("language", "")):
+        kind = CANADA_FORMATS.get(str(r.get("format", "")).upper())
+        if not kind or "en" not in str(r.get("language", "")):
             continue
         if url.startswith("/"):
             url = "https://open.canada.ca" + url
         host = urllib.parse.urlsplit(url).hostname or ""
         if not url.startswith("https://") or not CANADA_HOST.search(host) or CANADA_NOT_HOST.search(host):
             continue
-        out.append((url, str(r.get("name") or "")))
-    return out
+        out.append({"url": url, "name": str(r.get("name") or ""), "kind": kind})
+    return F.ordered(out)
+
+
+def canada_files(record):
+    """[(address, name)] of the English PDF document files of an open.canada.ca publication record (canada_documents
+    of kind PDF)."""
+    return [(d["url"], d["name"]) for d in canada_documents(record) if d["kind"] == "pdf"]
+
+
+def canada_word_body(url, cache):
+    """The HTML of a publication's Word (.docx) copy (formats_kit's Word reader), "" when robots.txt does not allow
+    it or it cannot be read (the PDF is read instead)."""
+    try:
+        import refs_kit
+        if not refs_kit.readable(url, cache):
+            return ""
+        import open_refs_kit
+        return open_refs_kit.docx_html(B.fetch(url, cache, binary=True))
+    except Exception:  # noqa: BLE001 - not a readable Word file: the PDF instead
+        return ""
 
 
 def _translated(value, lang="en"):
@@ -207,14 +234,20 @@ def canada_ogl_items(spec, piece, cache, left_out, today):
         date = B.iso_date(str(rec.get("date_published") or "")[:10])
         if year and not date.startswith(year):
             continue
+        every = canada_documents(rec)                  # every document format, Word first
         files = canada_files(rec)
-        if not files:
+        if not every:
             skipped += 1                     # web pages only: not taken (see CANADA_HOST)
             continue
         if len(out) >= spec.get("limit", P.MAX_ITEMS):
             break
         title = _translated(rec.get("title_translated")) or str(rec.get("title") or "")
-        body, _pages = pdf_item_body(files[0][0], cache, left_out, title)
+        word = next((d for d in every if d["kind"] == "docx"), None)
+        body = canada_word_body(word["url"], cache) if word else ""
+        if body:
+            files = [(word["url"], word["name"])]       # made from its Word copy (the owner's preferred format)
+        elif files:
+            body, _pages = pdf_item_body(files[0][0], cache, left_out, title)
         if not body:
             continue
         org = rec.get("organization") or {}
@@ -222,8 +255,14 @@ def canada_ogl_items(spec, piece, cache, left_out, today):
         notes = _translated(rec.get("notes_translated")) or str(rec.get("notes") or "")
         intro = f"<p>{B.esc(' '.join(notes.split()))}</p>\n" if notes.strip() else ""
         intro += f'<p>File: <a href="{B.esc(files[0][0])}">{B.esc(files[0][1] or files[0][0])}</a>.</p>\n'
-        out.append(P.item(f"https://open.canada.ca/data/en/dataset/{rec.get('id')}", title, date, intro + body,
-                          P.month_unit(date)[-4:] if date else "", byline=publisher))
+        if len(every) > 1:
+            intro += "<p>Other formats: " + ", ".join(f'<a href="{B.esc(d["url"])}">{B.esc(d["name"] or d["url"])} '
+                                                       f'({d["kind"].upper()})</a>' for d in every
+                                                       if d["url"] != files[0][0]) + ".</p>\n"
+        found = P.item(f"https://open.canada.ca/data/en/dataset/{rec.get('id')}", title, date, intro + body,
+                       P.month_unit(date)[-4:] if date else "", byline=publisher)
+        found["files"] = [{"url": d["url"], "kind": d["kind"]} for d in every]     # every format, Word first
+        out.append(found)
     if skipped:
         left_out.append({"title": f"{spec['series_title']}, {piece}", "reason": f"{skipped} records link only web "
                          "pages (under the terms of the canada.ca web pages, non-commercial only), so they are not "

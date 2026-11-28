@@ -44,6 +44,7 @@ import urllib.parse
 import zlib
 
 import build_textbooks as B
+import formats_kit as F
 import sources
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -198,6 +199,26 @@ def obp_archive_pdf(work):
     return "", ""
 
 
+# Thoth's digital publication types and the kind of their files (print editions are left out).
+THOTH_KINDS = {"PDF": "pdf", "EPUB": "epub", "HTML": "html", "XML": "xml", "MOBI": "mobi", "AZW3": "azw3",
+               "DOCX": "docx", "FICTION_BOOK": "fb2", "MP3": "mp3", "WAV": "wav"}
+
+
+def obp_formats(work, pdf):
+    """[{url, kind}] of every digital edition Thoth lists for an Open Book Publishers work (each location's full-text
+    address: EPUB, HTML, XML, Kindle, Word ...), the PDF read (pdf) left out, in the owner's order (Word first)."""
+    out = []
+    for pub in work.get("publications") or []:
+        kind = THOTH_KINDS.get(str(pub.get("publicationType") or ""))
+        if not kind:
+            continue
+        for loc in pub.get("locations") or []:
+            url = loc.get("fullTextUrl") or ""
+            if url.startswith(("http://", "https://")) and url != pdf:
+                out.append({"url": url, "kind": F.kind_of(url) or kind})
+    return F.ordered(out)
+
+
 def obp_entry(work):
     """A pdfdoc_book entry for one Open Book Publishers work, or (None, reason)."""
     short = cc_short(work.get("license") or "")
@@ -225,7 +246,7 @@ def obp_entry(work):
                 (f" ({authors})" if authors else ""), country="United Kingdom", licence=short,
                 licence_url=licence_url(short), personal_use=personal(short), pdf=pdf,
                 page=work.get("landingPage") or page, published=work.get("publicationDate") or "",
-                pdf_licence_text=CC_IN_PDF,
+                pdf_licence_text=CC_IN_PDF, formats=obp_formats(work, pdf),
                 description=(abstract[:700] + ("..." if len(abstract) > 700 else "")) or work["fullTitle"],
                 changes="its PDF's text made into web pages, one per chapter (read from the copy Open Book Publishers "
                         "deposited at the Internet Archive)",
@@ -281,6 +302,23 @@ def otl_pdf(book):
     return ""
 
 
+# The Open Textbook Library's format types that are files or pages of the book (not print copies to buy).
+OTL_TYPES = ("MS Word", "ODF", "PDF", "eBook", "XML", "LaTeX", "Audiobook", "Google Doc", "Online")
+
+
+def otl_formats(book, pdf):
+    """[{url, kind}] of every format the Open Textbook Library lists for a book besides the PDF read (pdf): a direct
+    file's kind from its address (a Word or ODF file comes first, and the book is built from a .docx), else "html"
+    for a page where the publisher offers it; print copies are left out."""
+    out = []
+    for f in book.get("formats", []):
+        url = f.get("url") or ""
+        if f.get("type") in OTL_TYPES and url.startswith(("http://", "https://")) and url != pdf:
+            kind = F.kind_of(url)
+            out.append({"url": url, "kind": kind if kind in F.DOWNLOAD_KINDS + ("xml",) else "html"})
+    return F.ordered(out)
+
+
 def otl_entry(book):
     """A pdfdoc_book entry for one Open Textbook Library book, or (None, reason)."""
     short = cc_short(book.get("license") or "")
@@ -304,6 +342,7 @@ def otl_entry(book):
                 publisher=publisher + (f" ({authors})" if authors else ""), country="United States",
                 licence=short, licence_url=licence_url(short), personal_use=personal(short),
                 pdf=pdf, page=f"https://open.umn.edu/opentextbooks/textbooks/{book['id']}", published=year,
+                formats=otl_formats(book, pdf),
                 pdf_licence_text=CC_IN_PDF if short.startswith("CC") else "",
                 description=(book.get("description") or book["title"])[:700],
                 changes="its PDF's text made into web pages, one per chapter (found through the Open Textbook "

@@ -412,9 +412,24 @@ def libretexts_book(entry, work, cache=None, left_out=None):
         version=f"LibreTexts build of {B.iso_date(entry.get('lastUpdated') or '') or 'unknown date'}",
         changes="its full PDF made into web pages again, one per page of the online book, each with its own licence "
                 "line")
+    book.originals = lt_formats(entry, pdf_url)
     for i, (page_title, page_licence, authors, body) in enumerate(lt_pages(text_pages), 1):
         book.pages.append(B.Page(f"p{i}-{B.slug(page_title, 40)}", page_title, body, 0))
     return book
+
+
+# The other files LibreTexts makes for every book (its catalogue's "links"), with their kinds: the zip of every
+# page's PDF, the publication files (the full PDF, cover and parts), and the Common Cartridge for course systems.
+# ("buy" is the print shop and "online" the book's web pages, which is its source.)
+LT_FILE_LINKS = (("zip", "zip"), ("files", "zip"), ("lms", "imscc"))
+
+
+def lt_formats(entry, pdf_url):
+    """[{url, kind}] of every other file LibreTexts offers for a book (LT_FILE_LINKS), the full PDF read being its
+    original_pdf; LibreTexts offers no Word or EPUB copy."""
+    links = entry.get("links") or {}
+    return [{"url": links[k], "kind": kind} for k, kind in LT_FILE_LINKS
+            if str(links.get(k) or "").startswith("https://") and links[k] != pdf_url]
 
 
 def libretexts_books(piece, work, cache=None, left_out=None, only=None, deadline=None):

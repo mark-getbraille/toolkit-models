@@ -2148,6 +2148,7 @@ def make_book(name, piece, items):
     if spec["driver"] == "crs":                 # the list of every report, with each report's files
         book.originals.append({"url": CRS_SITE + "reports.csv", "kind": "csv"})
     book.originals += [{"url": i["url"], "kind": "html"} for i in items[:MAX_ORIGINALS]]   # each item's original
+    book.originals += [f for i in items[:MAX_ORIGINALS] for f in i.get("files") or []]   # and its files (Word first)
     book.personal_use = bool(spec.get("personal_use"))   # a non-commercial source: "personal use only"
     book.published = PUBLISHED.get((name, piece)) or B.newest_date([i["date"] for i in items])
     book.series, book.piece, book.item_dates = name, piece, [i["date"] for i in items]
