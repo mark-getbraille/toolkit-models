@@ -47,6 +47,9 @@ on the book's welcome page, on every page's credit line and in textbooks.json:
   - Maritime and Coastguard Agency and Ministry of Defence (UK) publications, Crown copyright, Open Government
     Licence v3.0 (https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/);
   - Government of Alberta publications, Open Government Licence - Alberta (https://open.alberta.ca/licence).
+  The construction plans books (textbooks/construction_plans.py) carry each plan's original PDF unchanged; where
+  a drawing has no words, its text page was read by Tesseract OCR (Apache License 2.0), run on the build machine
+  only; no part of Tesseract is copied into this repository or the books.
 Changes made: each book was split into one web page per chapter and section, its formulas were written as text, its
 pictures were replaced by their descriptions and captions (unless the pictures were requested), teacher-only notes
 were left out, and an index page was added. The reference works' text was taken from their PDF files page by page.

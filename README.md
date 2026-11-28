@@ -204,6 +204,14 @@ and why):
   leaflet (Medication Guide), then the rest of the label, in the label's own words. Every page says "Information,
   not medical advice: ask a pharmacist or doctor" (animals: "ask a veterinarian"). In their own release
   (`medicines`), rebuilt each month after DailyMed's monthly release, old versions kept.
+- **Construction plans and building resources** (a top-level heading since 28 November 2026;
+  `textbooks/construction_plans.py`, group `construction_plans`, keys `cplan:...`, request word `construction-plans`,
+  171 jobs): USDA, University of Tennessee and NDSU farm building and house plans, plan books published before 1931,
+  FEMA safe rooms, NPS Preservation Briefs, Wood-Frame House Construction, the 1920s Department of Commerce building
+  series, the Cyclopedia of Architecture, Carpentry and Building and more. Each plan keeps its ORIGINAL PDF inside the
+  book; a scanned drawing without words gets a page read by Tesseract OCR (Apache-2.0, installed on the build machine
+  for `cplan:` keys only), marked "Text read by machine from the drawing; check measurements." Its guide `cplan:index`
+  also lists the building books the library already had, by key. Building codes are left out (the owner's decision).
 - **Teaching and homeschooling** (a top-level section since 23 November 2026; group key `k12`, group "Teaching and
   homeschooling"; guide `teach:index`, request words `teach-section`, `homeschool`, `teach-us`): the school books
   below, the education books (`edu:`, `edumore:`), the levelled picture books for learning to read, the teachers'
