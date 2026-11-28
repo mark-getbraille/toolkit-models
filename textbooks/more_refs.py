@@ -187,6 +187,7 @@ MODULES = [
     "construction_plans",   # house and farm plans with their PDFs, FEMA safe rooms, NPS briefs, plan books (cplan:)
     # openly licensed sources from the research notes of 2026-11-28 (group A only: the toolkit is sold)
     "access_refs",          # NCD reports, World Bank (CC BY), Whaikaha, NHS, Inclusive Design, DGS, Ace, MathCAT, Speech Dispatcher (aref:)
+    "open_textbooks",       # Crowell, Kuphaldt, NIST e-Handbook, MacTutor, SICP, D2L, AOSA, Turing Way, Carpentries, OSSU, African Minds, NWE (otext:)
 ]
 
 _loaded = {}

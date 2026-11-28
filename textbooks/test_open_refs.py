@@ -22,12 +22,14 @@ import access_refs as AR  # noqa: E402
 import build_textbooks as B  # noqa: E402
 import more_refs  # noqa: E402
 import open_refs_kit as G  # noqa: E402
+import open_textbooks as OT  # noqa: E402
 import practical_index as X  # noqa: E402
 import sources  # noqa: E402
 
 # module name: (module, key prefix, theme words, the word for every book)
 MODULES = {
     "access_refs": (AR, "aref", ["aref-policy", "aref-guides", "aref-software"], "access-refs"),
+    "open_textbooks": (OT, "otext", ["otext-science", "otext-computing", "otext-open-books"], "open-textbooks"),
 }
 SELF = [m for m, *_ in MODULES.values()]
 
@@ -68,7 +70,8 @@ def test_groups_exist_and_licences_are_open():
 
 
 def test_maker_specs_are_open():
-    for spec in (AR.ACE_SPEC, AR.MATHCAT_SPEC, AR.DGS_SPEC, AR.WHAIKAHA_ENTRY):
+    for spec in (AR.ACE_SPEC, AR.MATHCAT_SPEC, AR.DGS_SPEC, AR.WHAIKAHA_ENTRY, OT.SOCRATIC_SPEC, OT.NIST_SPEC,
+                 OT.OSSU_SPEC, OT.FPB_SPEC, OT.EXERCISM_SPEC, OT.NWE_ENTRY, OT.TURING_ENTRY):
         assert spec["group"] in sources.GROUPS
         assert B.licence_kind(B.licence_short(spec["licence"])) in ("open", "share-alike"), spec["name"]
         assert spec["description"] and spec["notice"]
@@ -234,3 +237,51 @@ def test_rds_journal_needs_a_stated_licence(monkeypatch):
     left_out = []
     assert DP.ojs_items(spec, "2014", None, left_out, None) == []
     assert "1 articles have another licence" in left_out[0]["reason"]
+
+
+def test_open_textbooks_details():
+    # Crowell's books: each checked on his site and in its own PDF; his Light and Matter series is in cat:otl
+    for e in OT.PHYSICS_PDFS:
+        assert e["pdf_licence_text"] and e["licence_page"].startswith("https://www.lightandmatter.com")
+        assert e.get("archive") or e["pdf"].startswith("https://www.lightandmatter.com/")
+    assert not any("lm_" in (e.get("archive") or "") for e in OT.PHYSICS_PDFS)
+    # African Minds: a newer book's chapters share its DOI; an older book is its first PDF only (later ones are reviews)
+    links = ["https://books.africanminds.co.za/10.47622/9780639891453_intro.pdf",
+             "https://books.africanminds.co.za/10.47622/9780639891453_1.pdf",
+             "https://books.africanminds.co.za/10.47622/9999999999999_1.pdf"]
+    assert OT.am_pdfs(links) == links[:2]
+    old = ["http://www.africanminds.co.za/wp-content/uploads/2015/11/Book-WEB.pdf",
+           "http://www.africanminds.co.za/wp-content/uploads/2016/03/Review.pdf"]
+    assert OT.am_pdfs(old) == old[:1] and OT.am_pdfs([]) == []
+    assert re.search(OT.AM_FRONT_NOT, "Creative Commons Attribution-NonCommercial 4.0")
+    assert re.search(OT.AM_FRONT_OK, "licensed under a Creative Commons Attribution 4.0 International License")
+    # Carpentries: one book per lesson, every page under the lesson's own address
+    assert len(OT.CARPENTRY_GUIDES) == len(OT.CARPENTRIES)
+    for e in OT.CARPENTRY_GUIDES:
+        assert re.match(e["pages"], e["source"] + "01-intro.html") and not re.match(e["pages"], e["source"] +
+                                                                                    "instructor/01-intro.html")
+    # MacTutor: biographies, not the letter pages nor the Extras pages it does not own
+    bio = OT.COLLECTION.guides["mactutor_biographies_e"]
+    assert re.match(bio["pages"], "https://mathshistory.st-andrews.ac.uk/Biographies/Euler/")
+    assert not re.match(bio["pages"], "https://mathshistory.st-andrews.ac.uk/Biographies/letter-e/")
+    assert not re.match(bio["pages"], "https://mathshistory.st-andrews.ac.uk/Extras/Euler/")
+    # New World Encyclopedia: articles only, one book per letter
+    nwe = OT.NWE_ENTRY["pages"]
+    assert re.match(nwe, "https://www.newworldencyclopedia.org/entry/Albert_Einstein")
+    assert not re.match(nwe, "https://www.newworldencyclopedia.org/entry/Special:Random")
+    assert re.search(OT.NWE_PIECES["a"], "/entry/Albert_Einstein") and re.search(OT.NWE_PIECES["other"], "/entry/1066")
+
+
+def test_turing_way_addresses(monkeypatch):
+    monkeypatch.setattr(G, "sitemap_urls", lambda s, cache=None: ["http://localhost:3000",
+                                                                  "http://localhost:3000/foreword/background"])
+    _make, sign = OT.TURING_BOOK, OT.TURING_SIGN
+    import directory_sources as D
+    seen = {}
+
+    def fake_guide(spec, cache=None, left_out=None, limit=None):
+        seen["urls"] = spec["urls"]
+        return None
+    monkeypatch.setattr(D, "guide_book", fake_guide)
+    OT.TURING_BOOK("the_turing_way", "/nonexistent")
+    assert seen["urls"] == ["https://book.the-turing-way.org/foreword/background"]

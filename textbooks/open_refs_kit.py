@@ -22,6 +22,7 @@ the modules at its end).
 """
 
 import datetime
+import gzip
 import html
 import os
 import re
@@ -67,8 +68,7 @@ def web(group, name, title, subject, publisher, country, licence, licence_url, l
     return dict(dict(K.WEB, group=group, country=country, licence=licence, licence_url=licence_url,
                      licence_page=licence_page, licence_text=licence_text),
                 name=name, title=title, subject=subject, publisher=publisher, source=starts[0],
-                description=description, notice=notice, crawl=[(s.rstrip("/") if s.count("/") > 3 else s, depth)
-                                                               for s in starts],
+                description=description, notice=notice, crawl=[(s, depth) for s in starts],
                 follow=follow or pages, pages=pages, unit_rules=list(units or []), limit=limit,
                 content=content or MAIN, drop=drop or DROP, **more)
 
@@ -87,8 +87,12 @@ def sitemap_urls(sitemap, cache=None, rounds=2):
                 continue
             seen.add(url)
             try:
-                text = B.fetch(url, cache)
-            except (urllib.error.URLError, OSError):
+                if url.endswith(".gz"):          # a compressed sitemap (MediaWiki's)
+                    data = B.fetch(url, cache, binary=True)
+                    text = (gzip.decompress(data) if data[:2] == b"\x1f\x8b" else data).decode("utf-8", "replace")
+                else:
+                    text = B.fetch(url, cache)
+            except (urllib.error.URLError, OSError, EOFError):
                 continue
             for loc in re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", text):
                 loc = html.unescape(loc)
@@ -180,7 +184,8 @@ def repo_maker(prefix, spec):
     """(make, sign) of one book made from the Markdown files of a public git repository. spec: name, title,
     subject, group, publisher, country, licence, licence_url, description, notice, repo ("owner/name"), branch,
     folders (folders or files, relative to the repository), exts (default .md), skip (a regular expression of
-    paths left out), licence_file and licence_text (the licence file must still say it), published (optional)."""
+    paths left out), licence_file and licence_text (the licence file must still say it), published (optional), part
+    (one part name for every page, instead of one part per folder)."""
 
     def make(name, work, cache=None, left_out=None, limit=None):
         import build_textbooks as B
@@ -217,6 +222,7 @@ def repo_maker(prefix, spec):
                           changes="its Markdown files made into web pages (pictures replaced by their descriptions)")
         parts = {}
         for part, path in plan:
+            part = spec.get("part") or part          # one part for the whole book, when the spec names it
             with open(path, encoding="utf-8", errors="replace") as f:
                 text = f.read()
             if path.endswith(".mdx"):
