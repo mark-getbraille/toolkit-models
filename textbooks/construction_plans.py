@@ -1223,14 +1223,15 @@ def fs_items(_piece=None, cache=None):
 HABS_COLLECTION = "https://www.loc.gov/collections/historic-american-buildings-landscapes-and-engineering-records/"
 HABS_QUERIES = {"log-houses": "log house", "barns": "barn"}
 HABS_MAX = 150
+HABS_LIST_SECONDS = 1800                # listing stops after this, keeping what it found (a slow site)
 
 
 def habs_items(piece, cache=None):
     """The written data pages of up to HABS_MAX surveys of one kind (log houses or barns), from the Library of
     Congress's own JSON (its collection pages; /search is not used, as its robots.txt asks)."""
     import build_textbooks as B
-    out, page = [], 1
-    while len(out) < HABS_MAX and page <= 10:
+    out, page, start = [], 1, time.monotonic()
+    while len(out) < HABS_MAX and page <= 10 and time.monotonic() - start < HABS_LIST_SECONDS:
         url = (HABS_COLLECTION + "?" + urllib.parse.urlencode({"q": HABS_QUERIES[piece], "fo": "json", "c": 50,
                                                                 "sp": page, "fa": "online-format:pdf"}))
         if not B.allowed_by_robots(url, cache):
@@ -1241,7 +1242,7 @@ def habs_items(piece, cache=None):
             break
         for r in results:
             item_url = str(r.get("id") or r.get("url") or "").replace("http://", "https://", 1)
-            if "/item/" not in item_url or len(out) >= HABS_MAX:
+            if "/item/" not in item_url or len(out) >= HABS_MAX or time.monotonic() - start > HABS_LIST_SECONDS:
                 continue
             try:
                 item = json.loads(B.fetch(item_url.rstrip("/") + "/?fo=json", cache))
