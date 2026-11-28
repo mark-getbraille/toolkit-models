@@ -1,0 +1,893 @@
+Braille Emergency Set
+=====================
+
+Calling for help, first aid, water, food, shelter and warmth, and coping
+
+Public-domain and openly licensed texts, gathered for the Digital Accessibility Toolkit (GetBraille.com)
+Edition of November 2026
+Unified English Braille, contracted
+
+Contents
+--------
+About this set
+Part 1. Calling for help and signalling
+  Distress signals
+  Signals to aircraft from the ground
+  International Morse code
+  The phonetic alphabet
+  NOAA Weather Radio
+Part 2. First aid
+  Cardiac arrest and CPR
+  Choking
+  Severe bleeding: tourniquet and wound packing
+  Burns and scalds
+  Broken bones
+  Anaphylaxis (severe allergic reaction)
+  Stroke: think FAST
+  Heat illness
+  Hypothermia and frostbite
+  Emergency childbirth
+Part 3. Water
+  How to make water safe in an emergency
+  Boiling (CAWST fact sheet)
+  Chlorine (CAWST fact sheet)
+  Solar disinfection, SODIS (CAWST fact sheet)
+Part 4. Food safety
+  Keep food safe after a power outage
+  Botulism: signs and home-canned food
+Part 5. Shelter, warmth and air
+  Fire
+  Shelter and clothing
+  Carbon monoxide
+  Battery fire safety
+Part 6. Mind and safety
+  After a disaster: what to expect
+  Self-care after disaster events
+  Storing firearms safely
+  Help lines
+Sources and licences
+  Public domain (works of the US government)
+  Open Government Licence v3.0
+  Creative Commons Attribution-ShareAlike 4.0
+  This set
+
+ABOUT THIS SET
+==============
+
+This set gathers short, important pages to keep in braille for a time when the power, the phone network or other services stop. Every part comes from a public-domain or openly licensed source, so the set may be embossed, copied and shared freely. Each part names its source at its end, and the last part lists every source with its licence.
+
+Call for help first whenever you can: 911 in the United States (999 or 112 in the United Kingdom and much of Europe). A dispatcher can talk you through first aid, CPR and an emergency birth until help arrives. These pages are general information, not medical training: take a first aid and CPR course when you can.
+
+Some sources are old (the civil defence childbirth guide is from the 1960s). Where practice has changed, a transcriber's note says so. Apart from this page, the headings and the transcriber's notes, the words are the sources' own; some are shortened, and each part says so.
+
+PART 1. CALLING FOR HELP AND SIGNALLING
+=======================================
+
+Distress signals
+----------------
+
+These are the distress signals of the International Regulations for Preventing Collisions at Sea, 1972, as printed in the International Code of Signals. They are to be used or displayed, either together or separately, by a vessel in distress requiring assistance from other vessels or from the shore. Most of them are understood on land too.
+
+- A gun or other explosive signal fired at intervals of about a minute.
+- A continuous sounding with any fog-signaling apparatus.
+- Rockets or shells, throwing red stars fired one at a time at short intervals.
+- A signal made by radiotelegraphy or by any other signaling method consisting of the group SOS in the Morse Code: dot dot dot, dash dash dash, dot dot dot.
+- A signal sent by radiotelephony consisting of the spoken word "MAYDAY".
+- The International Code Signal of distress indicated by NC.
+- A signal consisting of a square flag having above or below it a ball or anything resembling a ball.
+- Flames on the vessel (as from a burning tar barrel, oil barrel, etc.).
+- A rocket parachute flare or a hand flare showing a red light.
+- A smoke signal giving off a volume of orange-colored smoke.
+- Slowly and repeatedly raising and lowering arms outstretched to each side.
+- The radiotelegraph alarm signal.
+- The radiotelephone alarm signal.
+- Signals transmitted by emergency position-indicating beacons.
+
+The use of any of the foregoing signals, except for the purpose of indicating distress, and the use of any signals which may be confused with any of the above signals is prohibited.
+
+Other signals named: a piece of orange-colored canvas with either a black square and circle or other appropriate symbol (for identification from the air), and a dye marker.
+
+Replies from lifesaving stations to distress signals: orange smoke, or a white star rocket of 3 single signals fired at intervals of about one minute, means "You are seen; assistance will be given as soon as possible."
+
+Source: International Code of Signals, Pub. 102, 1969 edition (US Naval Oceanographic Office), chapter 4, sections 1 and 2, Distress Signals and Table of Lifesaving Signals. Public domain.
+
+Signals to aircraft from the ground
+-----------------------------------
+
+Survivors can display these symbols on the ground or on a deck, as large as possible, for an aircraft to see:
+
+- V: require assistance.
+- X: require medical assistance.
+- N: no, or negative.
+- Y: yes, or affirmative.
+- An arrow: proceeding in this direction.
+
+An aircraft that has understood may drop a message, rock its wings (during daylight), flash its landing lights or navigation lights on and off twice (during hours of darkness), or flash the Morse code signal T or R by light. An aircraft that has not understood may fly straight and level without rocking its wings, or flash the Morse signal RPT (repeat).
+
+Source: International Code of Signals, Pub. 102, 1969 edition (US Naval Oceanographic Office), chapter 4, Distress and Lifesaving Signals. Public domain.
+
+International Morse code
+------------------------
+
+In Morse code, letters and numbers are made of short and long sounds or flashes. The short sound is a dit and the long sound is a dah. The code should be thought of in terms of dits and dahs, by sound, never by counting dots and dashes. The timing:
+
+- The dit is the unit of length.
+- The dah is equal to three dits.
+- The space between the dits and dahs of one character is equal to one dit.
+- The space between characters is equal to three dits.
+- The space between words is equal to seven dits.
+
+Letters
+
+- A: di dah
+- B: dah di di dit
+- C: dah di dah dit
+- D: dah di dit
+- E: dit
+- F: di di dah dit
+- G: dah dah dit
+- H: di di di dit
+- I: di dit
+- J: di dah dah dah
+- K: dah di dah
+- L: di dah di dit
+- M: dah dah
+- N: dah dit
+- O: dah dah dah
+- P: di dah dah dit
+- Q: dah dah di dah
+- R: di dah dit
+- S: di di dit
+- T: dah
+- U: di di dah
+- V: di di di dah
+- W: di dah dah
+- X: dah di di dah
+- Y: dah di dah dah
+- Z: dah dah di dit
+
+Numbers
+
+- 1: di dah dah dah dah
+- 2: di di dah dah dah
+- 3: di di di dah dah
+- 4: di di di di dah
+- 5: di di di di dit
+- 6: dah di di di dit
+- 7: dah dah di di dit
+- 8: dah dah dah di dit
+- 9: dah dah dah dah dit
+- 0: dah dah dah dah dah
+
+SOS
+
+SOS is sent as one signal, without spaces between the letters: di di di dah dah dah di di dit. It can be sent by sound (a whistle, a horn, knocking), by light (a flashlight) or by radio.
+
+Source: TM 11-459, International Morse Code (Instruction), Department of the Army, 1957, chapter 3; and International Code of Signals, Pub. 102, chapter 1, section 10. Public domain.
+
+The phonetic alphabet
+---------------------
+
+For spelling letters by radio, telephone or voice:
+
+- A: Alfa
+- B: Bravo
+- C: Charlie
+- D: Delta
+- E: Echo
+- F: Foxtrot
+- G: Golf
+- H: Hotel
+- I: India
+- J: Juliett
+- K: Kilo
+- L: Lima
+- M: Mike
+- N: November
+- O: Oscar
+- P: Papa
+- Q: Quebec
+- R: Romeo
+- S: Sierra
+- T: Tango
+- U: Uniform
+- V: Victor
+- W: Whiskey
+- X: X-ray
+- Y: Yankee
+- Z: Zulu
+
+Source: International Code of Signals, Pub. 102, chapter 1, section 10, Letter Spelling Table. Public domain.
+
+NOAA Weather Radio
+------------------
+
+NOAA Weather Radio transmitters broadcast on one of seven VHF frequencies from 162.400 MHz to 162.550 MHz: 162.400, 162.425, 162.450, 162.475, 162.500, 162.525 and 162.550. The broadcasts cannot be heard on a simple AM/FM radio receiver.
+
+Among the more useful features in a receiver are:
+
+- Tone alarm: the National Weather Service will send a 1050 Hz tone alarm before broadcasting most warnings and many watch messages. The alarm will activate all the receivers equipped to receive it, even if the audio is turned off. This is especially useful for warnings during the night.
+- SAME technology: SAME, or Specific Area Message Encoding, allows you to specify the particular area for which you wish to receive alerts. Most warnings and watches are county-based. Since most transmitters broadcast for a number of counties, SAME receivers will respond only to alerts issued for the area (or areas) you have selected.
+- Battery backup: since power outages often occur during storms, having a receiver with battery backup can be crucial.
+- External antenna jack: an antenna designed for analog VHF televisions or FM radios should work.
+- External device jack: some radios have a jack to plug in external notification devices, such as strobe lights or bed shakers.
+
+Reception: the range is about 40 miles from the transmitter. Reception can vary from room to room; moving even a few feet can change a weak signal to a strong one. It may help to be near a window facing the direction of the station, away from other electronic equipment, and on an upper level.
+
+Transcriber's note: write your own county's SAME code and your nearest station's frequency here: ______________
+
+Source: National Weather Service, NOAA Weather Radio pages (Receivers; Reception), weather.gov/nwr. Public domain.
+
+PART 2. FIRST AID
+=================
+
+Cardiac arrest and CPR
+----------------------
+
+If you believe someone is having a cardiac arrest, call 911 right away, look for an automated external defibrillator (AED), and give CPR until medical professionals arrive.
+
+AEDs are special defibrillators that untrained bystanders can use. The devices "talk" to the user to give step-by-step instructions. Locate an AED and follow its verbal instructions. Continue CPR until first responders arrive and take over.
+
+Transcriber's note: none of the open sources gathered here gives full CPR steps that match today's practice. The 911 dispatcher will talk you through hands-only CPR; take a CPR class to learn it properly.
+
+Source: CDC, Cardiac Arrest (cdc.gov/heart-disease); National Heart, Lung, and Blood Institute, Cardiac Arrest: Treatment (nhlbi.nih.gov). Public domain.
+
+Choking
+-------
+
+Ask the casualty if he can speak or if he is choking. Check for the universal choking sign: hands clutching the neck.
+
+If the casualty can speak, encourage him to attempt to cough; the casualty still has a good air exchange. If he is able to speak or cough effectively, do not interfere with his attempts to expel the obstruction.
+
+Listen for high pitched sounds when the casualty breathes or coughs (poor air exchange). If there is poor air exchange or no breathing, call for help and immediately deliver manual thrusts (either an abdominal or chest thrust).
+
+The manual thrust with the hands centered between the waist and the rib cage is called an abdominal thrust (or Heimlich maneuver). The chest thrust (the hands are centered in the middle of the breastbone) is used only for an individual in the advanced stages of pregnancy, in the markedly obese casualty, or if there is a significant abdominal wound.
+
+Abdominal thrusts
+
+1. Stand behind the casualty and wrap your arms around his waist.
+2. Make a fist with one hand and grasp it with the other. The thumb side of your fist should be against the casualty's abdomen, in the midline and slightly above the casualty's navel, but well below the tip of the breastbone.
+3. Press the fists into the abdomen with a quick backward and upward thrust.
+4. Each thrust should be a separate and distinct movement.
+5. Continue performing abdominal thrusts until the obstruction is expelled or the casualty becomes unresponsive.
+
+Chest thrusts
+
+1. Stand behind the casualty and wrap your arms around his chest with your arms under his armpits.
+2. Make a fist with one hand and place the thumb side of the fist in the middle of the breastbone (take care to avoid the tip of the breastbone and the margins of the ribs).
+3. Grasp the fist with the other hand and exert thrusts.
+4. Each thrust should be delivered slowly, distinctly, and with the intent of relieving the obstruction.
+5. Perform chest thrusts until the obstruction is expelled or the casualty becomes unresponsive.
+
+Transcriber's note: the 2002 manual goes on to rescue breathing. Today, if the person becomes unresponsive, call 911 and begin CPR as the dispatcher directs.
+
+Source: FM 4-25.11, First Aid, Departments of the Army, the Navy and the Air Force, 2002, paragraph 2-11. Approved for public release; distribution is unlimited. Public domain.
+
+Severe bleeding: tourniquet and wound packing
+---------------------------------------------
+
+Applying a tourniquet (Combat Application Tourniquet)
+
+- Step 1. Place the tourniquet as high on the limb as possible. This is a hasty tourniquet. When there is time, it is changed to a deliberate tourniquet on the skin, 2 inches above the injury.
+- Step 2. Route the self-adhering band through the buckle. Pull the band tight, removing all slack.
+- Step 3. Feed the self-adhering band tight around the limb and securely fasten it back on itself. No more than three fingers should fit between the band and the injured limb.
+- Step 4. Twist the windlass rod until the bleeding stops and the pulse below the tourniquet has been eliminated.
+- Step 5. Lock the windlass rod in place with the windlass clip.
+- Step 6. Grasp the windlass strap, pull tight, and stick it to the windlass clip.
+- Step 7. Check for a pulse below the tourniquet. If a pulse is still present, apply a second tourniquet side by side with the first, closer to the body. Tighten this tourniquet and recheck the pulse.
+
+Packing a wound
+
+1. Place the end of the gauze over the index finger of your strong hand. Using this finger, place the gauze into the wound, directly at the pulsating artery. Then begin to pack the wound until it is full of gauze. Place any excess gauze directly over the wound and apply direct pressure for 3 minutes.
+2. More than one roll of gauze may be required to completely fill the wound. If bleeding continues after 3 minutes of pressure, remove the gauze and repeat step 1.
+3. Once bleeding is controlled, apply an outer bandage (an elastic wrap or emergency dressing) to secure the dressing to the wound.
+
+Transcriber's note: the handbook was written for soldiers and names military kit (the tourniquet and a blood-clotting gauze). Plain clean gauze or cloth with firm pressure is used the same way. Note the time a tourniquet was put on, and get the casualty to medical care.
+
+Source: Tactical Combat Casualty Care Handbook, version 5 (No. 17-13), Center for Army Lessons Learned, 2017, chapter 1, Hemorrhage Control (wording shortened). Public domain.
+
+Burns and scalds
+----------------
+
+You should treat all burns and scalds straight away.
+
+- Hold the burn or scald under cool running water for 20 minutes. Do this as soon as possible, within 3 hours of it happening. If there's no running water available, you can use cool bottled water or a wet towel.
+- Remove any clothing or jewellery that's near the affected area, but do not remove anything that is stuck to the affected area.
+- When the burn or scald has cooled, lay cling film over it if you can. Do not wrap the cling film around it.
+
+Call 999 or go to A and E if you have a burn or scald that:
+
+- is very large or deep
+- is on your face, genitals or bottom
+- has been caused by an acid or chemical, or by electricity
+
+Don't put any creams, oils or butter on burns or scalds. Do not use plasters or sticky dressings to cover a burn or scald. Do not burst any blisters.
+
+Transcriber's note: 999 and A and E are the United Kingdom's emergency number and emergency department; in the United States call 911. Cling film is plastic food wrap.
+
+Source: NHS website, Burns and scalds (nhs.uk). Open Government Licence v3.0.
+
+Broken bones
+------------
+
+You may have broken your leg if you've injured it and it's:
+
+- painful, swollen and bruised
+- difficult to move
+- shorter, twisted or bent
+- making a grating noise (if the ends of the broken bones rub together)
+
+If the break is severe, you may have a wound with the bone sticking out.
+
+Call 999 if you've had an injury and:
+
+- your leg is twisted or bent
+- a bone is sticking out of your leg
+- you have a bad cut or wound on your leg
+- your skin is cold and sweaty
+- you have a fast or weak pulse
+- you're having difficulty breathing, or your breathing is fast and shallow
+- you have blue, grey, pale or blotchy skin, lips or tongue
+
+While you're waiting to get medical help, you should:
+
+- avoid moving your leg or putting weight on it
+- avoid raising your leg
+- put some padding, such as clothing or a blanket, around the leg to support it
+- stop any bleeding: put pressure on the wound using a clean cloth or dressing
+- use painkillers, such as paracetamol, to help with the pain
+- avoid eating or drinking in case you need surgery
+
+Transcriber's note: paracetamol is called acetaminophen in the United States.
+
+Source: NHS website, Broken leg (nhs.uk). Open Government Licence v3.0.
+
+Anaphylaxis (severe allergic reaction)
+--------------------------------------
+
+Anaphylaxis is a life-threatening allergic reaction that happens very quickly. It can be caused by food, medicine or insect stings.
+
+Symptoms include:
+
+- swelling of your throat and tongue
+- difficulty breathing or breathing very fast
+- difficulty swallowing, tightness in your throat or a hoarse voice
+- wheezing, coughing or noisy breathing
+- feeling tired or confused
+- feeling faint, dizzy or fainting
+- skin that feels cold to the touch
+- blue, grey or pale skin, lips or tongue
+
+What to do:
+
+- Use an adrenaline auto-injector (such as an EpiPen) if you have one. Instructions are included on the side of the injector.
+- Call 999 for an ambulance and say that you think you're having an anaphylactic reaction.
+- Lie down. You can raise your legs, and if you're struggling to breathe, raise your shoulders or sit up slowly (if you're pregnant, lie on your left side).
+- If you have been stung by an insect, try to remove the sting if it's still in the skin.
+- If your symptoms have not improved after 5 minutes, use a 2nd adrenaline auto-injector.
+
+Do not stand or walk at any time, even if you feel better.
+
+Transcriber's note: adrenaline is called epinephrine in the United States; call 911.
+
+Source: NHS website, Anaphylaxis (nhs.uk). Open Government Licence v3.0.
+
+Stroke: think FAST
+------------------
+
+The main symptoms of a stroke can happen suddenly. They may include:
+
+- face weakness: one side of your face may droop (fall) and it might be hard to smile
+- arm weakness: you may not be able to fully lift both arms and keep them there because of weakness or numbness in 1 arm
+- speech problems: you may slur your words or sound confused
+
+The easiest way to remember these symptoms is the word FAST. This stands for: face, arms, speech and time to call 999.
+
+Other signs include weakness or numbness down 1 side of your body, blurred vision or loss of sight in 1 or both eyes, finding it difficult to speak or think of words, confusion and memory loss, feeling dizzy or falling over, a severe headache, and feeling or being sick.
+
+Symptoms of a stroke can sometimes stop after a short time, so you may think you're OK. Even if this happens, get medical help straight away.
+
+Source: NHS website, Symptoms of a stroke (nhs.uk). Open Government Licence v3.0. In the United States call 911.
+
+Heat illness
+------------
+
+Heat stroke
+
+Heat stroke is the most serious heat-related illness. It occurs when the body can no longer control its temperature: the body's temperature rises rapidly, the sweating mechanism fails, and the body is unable to cool down. Heat stroke can cause permanent disability or death if the person does not receive emergency treatment.
+
+Symptoms of heat stroke include confusion, altered mental status, slurred speech; loss of consciousness; hot, dry skin or profuse sweating; seizures; very high body temperature. It is fatal if treatment is delayed.
+
+First aid:
+
+- Call 911 for emergency medical care.
+- Stay with the person until emergency medical services arrive.
+- Move the person to a shaded, cool area and remove outer clothing.
+- Cool the person quickly: with a cold water or ice bath, if possible; wet the skin; place cold wet cloths on the skin; soak clothing with cool water.
+- Circulate the air around the person to speed cooling.
+- Place cold wet cloths or ice on the head, neck, armpits, and groin; or soak the clothing with cool water.
+
+Heat exhaustion
+
+Heat exhaustion is the body's response to an excessive loss of water and salt, usually through excessive sweating. Symptoms include headache, nausea, dizziness, weakness, irritability, thirst, heavy sweating, elevated body temperature and decreased urine output.
+
+First aid:
+
+- Get medical evaluation and treatment; call 911 if medical care is unavailable.
+- Have someone stay with the person until help arrives.
+- Remove the person from the hot area and give liquids to drink.
+- Remove unnecessary clothing, including shoes and socks.
+- Cool the person with cold compresses or have them wash their head, face, and neck with cold water.
+- Encourage frequent sips of cool water.
+
+Heat cramps
+
+Heat cramps usually affect people who sweat a lot during strenuous activity. Symptoms are muscle cramps, pain or spasms in the abdomen, arms, or legs. Drink water and have a snack or a drink that replaces carbohydrates and electrolytes (such as sports drinks) every 15 to 20 minutes. Avoid salt tablets.
+
+Source: CDC, National Institute for Occupational Safety and Health, Heat-related Illnesses (written for workers; "worker" changed to "person"). Public domain.
+
+Hypothermia and frostbite
+-------------------------
+
+Hypothermia can happen when a person is exposed to very cold temperature for a long period of time. Body temperature that is too low affects the brain, making the victim unable to think clearly or move well. While hypothermia is most likely at very cold temperatures, it can occur even at cool temperatures (above 40 degrees Fahrenheit) if a person becomes chilled from rain, sweat, or submersion in cold water.
+
+Warning signs of hypothermia. Adults: shivering, exhaustion or feeling very tired, confusion, fumbling hands, memory loss, slurred speech, drowsiness. Babies: bright red, cold skin, and very low energy.
+
+Hypothermia is a medical emergency. If a person's temperature is below 95 degrees Fahrenheit, get medical attention immediately.
+
+If you are not able to get medical help right away, try to warm the person up:
+
+- Get the person into a warm room or shelter.
+- Remove any wet clothing the person is wearing.
+- Warm the center of the person's body (chest, neck, head, and groin) using an electric blanket, if available. You can also use skin-to-skin contact under loose, dry layers of blankets, clothing, towels, or sheets.
+- Warm drinks can help increase body temperature, but do not give alcoholic drinks. Do not try to give beverages to an unconscious person.
+- After body temperature has increased, keep the person dry and wrap their body, including their head and neck, in a warm blanket.
+- Get the person proper medical attention as soon as possible.
+
+A person with severe hypothermia may be unconscious and may not seem to have a pulse or to be breathing. In this case, handle the person gently, and get emergency assistance immediately. Perform CPR, even if the person appears dead. Keep warming the person while performing CPR.
+
+Frostbite
+
+Frostbite is a type of injury caused by freezing. It leads to a loss of feeling and color in the areas it affects, usually the nose, ears, cheeks, chin, fingers, and toes. Redness or pain in any skin area may be the first sign of frostbite. Other signs include a white or grayish-yellow skin area, skin that feels unusually firm or waxy, and numbness. A person who has frostbite may not know they have it, because the frozen parts are numb.
+
+If a person is experiencing hypothermia or frostbite: seek medical attention as soon as possible; get them into a warm room or shelter; remove any wet clothing; warm them under dry layers of blankets and clothing; place areas affected by frostbite in warm-to-touch water.
+
+Since skin may be numb, victims of frostbite can harm themselves further:
+
+- Unless necessary, do not walk on feet or toes with frostbite.
+- Do not use a fireplace, heat lamp, radiator, or stove for warming.
+- Do not use a heating pad or electric blanket for warming.
+- Do not rub or massage areas with frostbite.
+
+Source: CDC, Preventing Hypothermia and Preventing Frostbite (cdc.gov/winter-weather). Public domain.
+
+Emergency childbirth
+--------------------
+
+Transcriber's note: this is a civil defence guide of the 1960s, written for families in fallout shelters. Call 911 first: a dispatcher will talk you through the birth. Practice has changed since; one outdated passage (holding the newborn upside down by the heels) is left out.
+
+What to do
+
+1. Let nature be your best helper. Childbirth is a very natural act.
+2. At first signs of labor assign the best qualified person to remain with mother.
+3. Be calm; reassure mother.
+4. Place mother and attendant in the most protected place.
+5. Keep children and others away.
+6. Have hands as clean as possible.
+7. Keep hands away from birth canal.
+8. See that baby breathes well.
+9. Place baby face down across mother's abdomen.
+10. Keep baby warm.
+11. Wrap afterbirth with baby.
+12. Keep baby with mother constantly.
+13. Make mother as comfortable as possible.
+14. Identify baby.
+
+What not to do
+
+1. Do not hurry.
+2. Do not pull on baby; let baby be born naturally.
+3. Do not pull on cord; let the placenta (afterbirth) come naturally.
+4. Do not cut and tie the cord until baby and afterbirth have been delivered.
+5. Do not give medication.
+
+Do not hurry: let nature take her course.
+
+Preparations
+
+Usually there is plenty of time after the beginning of first labor pains to get ready for the delivery. Signs of labor are low backache, bloody-tinged mucous strings passing from the birth canal, or a gush of water from the birth canal.
+
+The mother will need a clean surface to lie on. Her bed should be so arranged that the mattress is well protected by waterproof sheeting or pads made from several thicknesses of paper covered with cloth. Cover these protective materials with a regular bedsheet.
+
+A warm bed should be made ready in advance for the baby. It may be a clothes basket, a box lined with a blanket, or a bureau drawer placed on firm chairs or on a table.
+
+A knife, a pair of scissors, or a razor should be thoroughly cleansed and sterilized in preparation for cutting the umbilical cord. Boiling is the preferred method of sterilization. Sterile tapes for tying the umbilical cord will be needed. If no tapes are available, a clean shoestring or a strip of sheeting (folded into a narrow tie) can be boiled and used wet as a cord tie substitute.
+
+Stages of labor
+
+During the first and longest stage, the small opening at the lower end of the womb gradually stretches until it is large enough to let the baby pass through. The pains usually begin as an aching sensation in the small of the back and turn in a short time into regularly recurring cramplike pains in the lower abdomen. At first these pains occur from 10 to 20 minutes apart and are not very severe. The mother should rest when she is tired. She can take a little water during the entire labor process. She should urinate frequently during labor.
+
+For first babies, this stage of labor may continue for as long as 18 hours or more. For women who have had a previous baby, it may last only 2 or 3 hours. The end of this first stage is usually signaled by a large gush of water, caused by the normal breaking of the bag of waters. Through this first stage of labor, the mother should not try to push the baby down, but should try to relax her muscles, taking deep breaths with her mouth open during each tightening.
+
+Change of feeling
+
+Gradually the time between the labor pains grows shorter and the pains increase in severity until they are coming every 2 to 3 minutes. Instead of the tightness in the lower abdomen and pain across the back, she will feel a bearing down sensation. This means the baby is moving down. When this happens, she should lie down and get ready for the birth of the child.
+
+The person attending the delivery should thoroughly scrub hands with soap and water. Never touch the vagina or put fingers inside for any reason.
+
+As soon as a bulge begins to appear and part of the baby is visible, the mother should stop pushing down. She should try to breathe like a panting dog with her mouth open in order not to push the baby out too rapidly. She should keep her knees up and legs separated.
+
+Moment of birth
+
+The person helping the mother should always let the baby be born by itself. No attempt should be made to pull the baby out in any way.
+
+Usually the baby's head appears first, the top of the head presenting and the face downward. Infrequently the baby will be born in a different position, sometimes buttocks first. In these situations, patience without interference in the birth process is most important.
+
+Usually about a minute after the head appears the mother will have another bearing down feeling and push the shoulders and the rest of the baby out. As the baby is being expelled, the person helping should support the baby on her hands and arms.
+
+If there is still a membrane from the water sac over the baby's head and face at delivery, it should immediately be taken between the fingers and torn so that the water inside will run out and the baby can breathe.
+
+If the cord should be wrapped around the baby's neck when his head and neck appear, try to slip it quickly over his head.
+
+The baby's body will be very slippery. Bend the baby's head back slightly so that the fluid and mucus can run out of its mouth. When the baby begins to cry, lay him on his side close enough to the mother to keep the cord slack. The baby will usually cry within the first minute.
+
+Cutting the cord
+
+There should be no hurry to cut the cord. Take as much time as necessary to prepare the ties and sharp instruments. Tie the umbilical cord with sterile tape in two places, one about 4 inches from the baby and the other 2 inches farther along the cord toward the mother, making two or more simple knots at each place. Cut the cord between these two ties with a clean sharp instrument. No powder, solution, or disinfectant of any kind should be put on the cord or navel.
+
+Third stage of labor
+
+Usually a few minutes after the baby is born (although sometimes an hour or more will elapse) the mother will feel a brief return of the labor pains as the uterus expels the afterbirth. Do not pull on the cord to hurry this process.
+
+Some bleeding is to be expected at this stage. If there is a lot of bleeding, gently massage the mother's abdomen, just above the navel. This will help the uterus to tighten and reduce bleeding. Putting the baby to the mother's breast for a minute or two on each side helps the uterus contract and reduces the bleeding.
+
+Keep the mother warm with blankets. Give her a warm (not hot) drink. She should be encouraged to drink plenty of fluids.
+
+Source: Emergency Childbirth: A Reference Guide for Students of the Medical Self-Help Training Course, Lesson 11, US Department of Defense, Office of Civil Defense, and US Public Health Service (1960s; text from the Project Gutenberg transcription). Public domain. Shortened.
+
+PART 3. WATER
+=============
+
+How to make water safe in an emergency
+--------------------------------------
+
+After an emergency, your tap water may not be available or safe to use. Use bottled, boiled, or treated water to avoid getting sick. Boiling is the best way to kill germs in water.
+
+If you know or suspect your water is unsafe, do not use that water to drink, wash dishes, brush your teeth, wash or prepare food, wash your hands, make ice, or make baby formula.
+
+Never use water from radiators or boilers that are part of your home heating system for drinking, cooking, or hygiene. You cannot make water containing fuel, toxic chemicals, or radioactive materials safe by boiling or disinfecting it.
+
+Boil
+
+If the water is cloudy, first filter it through a clean cloth, paper towel, or coffee filter, or let it settle. Then draw off the clear water.
+
+- Bring clear water to a rolling boil for 1 minute (at elevations above 6,500 feet, boil for 3 minutes).
+- Let the boiled water cool.
+- Store the boiled water in clean, sanitized containers with tight covers.
+
+Improve the flat taste of boiled water by pouring it from one container to another and then letting it stand for a few hours, or by adding a pinch of salt for each quart or liter.
+
+Disinfect with bleach
+
+You can kill most germs in water with chemical disinfectants, such as unscented household chlorine bleach, iodine, or chlorine dioxide tablets. However, disinfectants do not work as well as boiling for killing some germs, including the parasites Cryptosporidium and Giardia.
+
+- Follow the instructions on the bleach label for disinfecting drinking water. If the label does not have instructions, check the "active ingredient" on the label to find the concentration of sodium hypochlorite. In the United States, it will typically be between 5% and 9%.
+- Stir the bleach and water mixture well.
+- Let the water stand for at least 30 minutes before you drink it.
+- Store the disinfected water in clean, sanitized containers with tight covers.
+
+Bleach with 5% to 9% sodium hypochlorite:
+
+- 1 quart or liter of water: 2 drops of bleach (0.1 mL).
+- 1 gallon of water: 8 drops of bleach (1/2 mL, a little less than 1/8 teaspoon).
+- 5 gallons of water: 40 drops of bleach (2 1/2 mL, 1/2 teaspoon).
+
+Bleach with 1% sodium hypochlorite:
+
+- 1 quart or liter of water: 10 drops of bleach (1/2 mL, 1/8 teaspoon).
+- 1 gallon of water: 40 drops of bleach (2 1/2 mL, 1/2 teaspoon).
+- 5 gallons of water: 200 drops of bleach (12 1/2 mL, 2 1/2 teaspoons).
+
+If the water is cloudy, murky, colored, or very cold, add double the amount of bleach.
+
+Tablets, filters and sunlight
+
+Follow the instructions on the label of chlorine dioxide, chlorine, or iodine tablets or drops. Chemical disinfectants kill viruses and bacteria, but may not kill parasites. If you are pregnant, have thyroid problems, or have a hypersensitivity to iodine, avoid drinking water disinfected with iodine; no one should drink it for more than a few weeks at a time.
+
+Portable water filters do not remove all types of germs. They will not remove viruses. After filtering, add a chemical disinfectant to the filtered water.
+
+Solar disinfection: fill clean, clear plastic bottles with clear water. Lay the bottles down on their side in the sun for 6 hours (if sunny) or 2 days (if cloudy). You can also lay the bottles on a dark surface.
+
+Source: CDC, How to Make Water Safe in an Emergency (cdc.gov/water-emergency). Public domain.
+
+Boiling (CAWST fact sheet)
+--------------------------
+
+Boiling is one of the world's oldest and most common methods for disinfecting water. As the water temperature increases, pathogens are killed by the heat. CAWST recommends boiling water for one minute, plus one extra minute per 1,000 m of elevation above sea level.
+
+Boiling is very effective against bacteria, viruses, protozoa and helminths. It is not effective for turbidity, colour, or chemicals. Turbid water should be settled or filtered before boiling. Boiling may not be appropriate for chemically contaminated water, as the concentration of chemicals may increase after boiling.
+
+The user heats water over a fire or stove until the water boils, then keeps it boiling for one minute or more. Boiled water should be kept in the pot and covered with a lid until consumed. The pot and lid should be cleaned regularly.
+
+Stoves and hot pots can cause burns and should be kept out of reach of young children. Indoor stoves that burn wood or coal can cause respiratory infections. Boiled water tastes flat to some people; taste can be improved by shaking or stirring the cooled water.
+
+Source: CAWST, Boiling Fact Sheet (Household Water Treatment and Safe Storage Fact Sheet, February 2018), resources.cawst.org. Licensed under Creative Commons Attribution-ShareAlike 4.0 International. Shortened.
+
+Chlorine (CAWST fact sheet)
+---------------------------
+
+Chlorine is a popular chemical used to disinfect drinking water. It forms hypochlorous acid when added to water. This acid reacts with microorganisms, inactivating them.
+
+Chlorine is very effective against bacteria and viruses. It is not effective against Cryptosporidium or Ascaris, and its effect on Giardia depends on temperature, pH, and contact time. It is not effective for chemical contaminants or turbidity. When possible, sediment or filter turbid water before using chlorine.
+
+The user adds an appropriate dose (determined by manufacturer's instructions or careful dosing calculations), stirs gently, and waits for at least 30 minutes. Typical shelf life for liquid chlorine products is between six weeks and one year. Chlorine products degrade over time.
+
+Source: CAWST, Chlorine (Sodium Hypochlorite) Fact Sheet, February 2018. Licensed under Creative Commons Attribution-ShareAlike 4.0 International. Shortened.
+
+Solar disinfection, SODIS (CAWST fact sheet)
+--------------------------------------------
+
+SODIS uses the sun's rays to kill pathogens in the water. It can be used to disinfect small volumes of water, as long as the water is not cloudy. People fill transparent plastic bottles made from PET and place them in direct sunlight.
+
+The user fills a 1 to 2 L transparent, noncoloured plastic PET bottle with water and places the bottle on its side in direct sunlight. After 6 to 48 hours (depending on weather conditions), the water is safe to drink. Water can be consumed directly from the bottle, which acts as a safe storage container.
+
+It is very effective against bacteria and Giardia, and somewhat effective against viruses and Cryptosporidium. It is not effective for removing chemicals or turbidity. Filter or settle turbid water before treatment. Bottles must be replaced when they are scratched or aged by sunlight. Users need to keep track of when bottles were placed for treatment and add additional treatment time if weather is cloudy.
+
+Source: CAWST, Solar Disinfection (SODIS) Fact Sheet, February 2018. Licensed under Creative Commons Attribution-ShareAlike 4.0 International. Shortened.
+
+PART 4. FOOD SAFETY
+===================
+
+Keep food safe after a power outage
+-----------------------------------
+
+Prepare: keep appliance thermometers in your refrigerator and freezer. The refrigerator should be at 40 degrees Fahrenheit or below. The freezer should be at 0 degrees Fahrenheit or below. Freeze containers of water and gel packs to help keep food cold.
+
+During a power outage:
+
+- Keep refrigerator and freezer doors closed.
+- If the doors stay closed, food will stay safe up to: 4 hours in a refrigerator, 48 hours in a full freezer, 24 hours in a half-full freezer.
+- If the power has been out for 4 hours, and a cooler and ice are available, put refrigerated perishable foods in the cooler. To keep them at 40 degrees Fahrenheit or below, add ice or a cold source like frozen gel packs.
+
+After a power outage:
+
+- Never taste food to know if it is safe to eat. When in doubt, throw it out.
+- Throw out perishable food in your refrigerator (meat, fish, cut fruits and vegetables, eggs, milk, and leftovers) after 4 hours without power or without a cold source like ice. Throw out any food with an unusual smell, color, or texture.
+- Check temperatures of food kept in coolers or your refrigerator with an added cold source. Throw out food that has thawed or is above 40 degrees.
+- You can safely refreeze or cook thawed frozen food that still contains ice crystals or is at 40 degrees Fahrenheit or below.
+
+After a flood, throw away: food that may have come in contact with floodwater or stormwater; food in packages that are not waterproof; food in cardboard containers, including juice, milk and baby formula boxes; food containers with screw caps, snap lids, crimped caps, twist caps, flip tops, and snap tops; home-canned foods; and canned foods or food containers that are bulging, open, or damaged.
+
+To clean and sanitize dishes, utensils and surfaces that touch food: wash with hot, soapy water; rinse with clean, safe water; sanitize in a solution of 1 cup (8 ounces, 240 mL) of unscented household chlorine bleach in 5 gallons of clean water for 1 minute; allow to air dry.
+
+To save undamaged commercial cans and pouches: remove labels if possible and note the expiration date; brush or wipe away dirt; wash with hot, soapy water; rinse; sanitize them in the bleach solution above for 15 minutes, or boil them in a pot of water for 2 minutes; re-label them with a marker, with the expiration date; use them as soon as possible.
+
+Source: CDC, Keep Food Safe After a Disaster or Emergency (cdc.gov/food-safety). Public domain.
+
+Botulism: signs and home-canned food
+------------------------------------
+
+Botulism is caused by a toxin that attacks the body's nerves and causes muscle weakness. It can weaken muscles used in breathing, which can lead to difficulty breathing and even death. Botulism is an emergency.
+
+Common signs and symptoms: difficulty swallowing, muscle weakness, double vision, drooping eyelids, blurry vision, slurred speech, difficulty breathing, difficulty moving the eyes. Foodborne botulism might also bring vomiting, nausea, stomach pain and diarrhea. In an infant: constipation, poor feeding, drooping eyelids, pupils that are slow to react to light, a face showing less expression than usual, and a weak cry that sounds different than usual.
+
+If you or your child has signs and symptoms of botulism, immediately see your doctor or go to the emergency room. Do not wait.
+
+You cannot see, smell, or taste the toxin that causes botulism. But taking even a small taste of food containing the toxin can be deadly. Common sources are homemade foods that have been improperly canned, preserved, or fermented.
+
+- Follow the USDA Complete Guide to Home Canning. Pressure canning is the only recommended method for canning low-acid foods (all fresh vegetables, figs, meats, poultry, fish, seafood, and some tomatoes).
+- Boil home-canned tomatoes and all low-acid home-canned foods in a saucepan before eating them: at altitudes below 1,000 feet, boil for 10 minutes; add 1 minute for each additional 1,000 feet of elevation.
+
+When in doubt, throw it out. These signs mean home-canned or store-bought food might be contaminated: the container is leaking, bulging, or swollen; the container looks damaged, cracked, or abnormal; the container spurts liquid or foam when opened; the food is discolored, moldy, or smells bad.
+
+Source: CDC, Symptoms of Botulism and Home-Canned Foods (cdc.gov/botulism). Public domain.
+
+PART 5. SHELTER, WARMTH AND AIR
+===============================
+
+Fire
+----
+
+A properly constructed and utilized fire is one of the best tools an isolated person has. Fire provides ways to signal with light and smoke; a sustained source of heat; the most effective method of water purification, boiling; dries wet clothing and prevents cold injuries such as immersion foot, frostbite, and hypothermia; emits heat and smoke to preserve and cook food; repels mosquitos and dangerous animals; and boosts morale.
+
+The fire triangle: the three sides of the triangle represent heat, oxygen, and fuel. If any of these are removed, the fire will go out.
+
+Choosing and preparing a fire site
+
+Fire sites should be a flat, dry area, protected from the wind, near your shelter, near a fuel supply, and away from snow-laden trees. To prepare a fire site:
+
+- Clear the ground of fallen leaves, vegetation, and duff; expose 3 feet (1 meter) in diameter of soil at a minimum to prevent the fire from spreading along the ground.
+- Remove porous rock from the fire site; it is at risk of exploding from the heat of the fire.
+- Level the area, if sloped, to prevent fuel from sliding off the fire.
+- In deep snow, use green logs as a base to build the fire on.
+
+Tinder, kindling and fuel
+
+Fire building occurs across 3 phases: tinder, kindling, and fuel, each an increase in fuel size. If one phase is skipped, the fire is likely to fail.
+
+Tinder is a dry material that can be ignited by a small spark, coal, or flame. Natural tinder: birch bark; fine wood scrapings or shavings; dead dry grass, ferns, moss, lichen, and fungi; dry pine pitch; crushed fibers from a dead plant; seed down (milkweed, cattail, thistle); feather sticks. Manmade tinder: cotton balls (most effective when coated with a petroleum-based paste), lint, paper, foam rubber, candle, solid fuel tabs. Collect enough to fill your hand with fingers cupped. Damp natural tinder can be dried between layers of your clothing.
+
+Kindling is added once the tinder is burning strong. Lay it by the handful over the burning tinder, leaving spaces for the fire to burn through; if kindling is laid over the tinder like a blanket, the fire will not get enough oxygen and will die out. Kindling examples: dead, dry, small twigs and plant stalks; thinly shaved dry wood; dead conifer needles; dead lower branches on the underside of conifer trees; larger pieces of wood split into kindling-sized pieces. Prepare kindling in sizes from pencil lead, to pencil, to thumb size.
+
+Fuel should be at least the diameter of the forearm. Dry, standing, dead wood and dry, dead branches (those that snap when broken) are effective fuels. Rotten wood smolders and is very difficult to ignite. Wood used as fuel must be free of poisonous plants such as poison ivy or poison oak. Where there is no wood, dry grass twisted into bunches, dry peat moss, dried animal dung and animal fats can be used.
+
+Caution: highly flammable liquids should not be poured on an existing fire. Even a smoldering fire can cause liquids to explode and cause serious burns. Petroleum-based fuels produce thick, black smoke that is harmful to breathe; do not cook food over them.
+
+Fire lays
+
+- Tepee: arrange the tinder and a few sticks of kindling in the shape of a cone. As the tepee burns, the outside sticks fall inward, feeding the fire. It burns well even with wet wood.
+- Lean-to: push a green stick into the ground at a 30-degree angle, pointing into the wind. Place tinder deep under the stick and kindling against it.
+- Log cabin: layers of fuel wood laid crosswise. It gives a great amount of light and heat and a quick bed of coals for cooking.
+- Star fire: logs laid like the spokes of a wheel, their inner ends in the fire, pushed in as they burn. It saves fuel but must be constantly tended.
+
+Source: ATP 3-50.21, Survival, Department of the Army, chapter 5, Fire (wording shortened). Approved for public release; distribution is unlimited. Public domain.
+
+Shelter and clothing
+--------------------
+
+A shelter can protect you from the sun, insects, wind, rain, snow, hot or cold temperatures. It can give you a feeling of well-being and help you maintain your will to survive. Your primary shelter is the clothing you are wearing.
+
+Remember COLDER for the care of clothing:
+
+- Clean: keep clothing clean. Clothes matted with dirt and grease lose much of their insulation value.
+- Overheating: avoid overheating. When you get too hot, you sweat and your clothing absorbs moisture, which decreases its insulation. Open your jacket or remove a layer so that you do not sweat.
+- Loose layers: wear clothing loose and in layers. Tight clothing and footgear restrict blood circulation and invite cold injuries. Several layers of lightweight clothing are better than a single thick layer.
+- Dry: keep clothing dry. Wet clothing can conduct heat away from the body up to 25 times faster than dry clothing. When drying clothing near a fire, hold the back of your hand at that distance: if it is comfortable for three seconds or more, the clothing will not be damaged.
+- Examine: periodically examine clothing for worn areas, tears, and cleanliness.
+- Repair: repair damaged clothing before tears and holes become too large.
+
+Choosing a shelter site
+
+A good site has enough materials to build the shelter and is large and level enough to lie down. Choose a site that:
+
+- protects you from sun, wind, rain, and snow
+- is free of dead trees that may fall
+- is free from the threat of avalanches, rockslides, mudslides, flash floods and high water
+- is free from insects, reptiles, and poisonous plants, and is not a low-lying cold spot
+- is suitable for signaling and rescue
+- has water and food nearby
+
+Brush away rocks and twigs from the sleeping area. Look for loose rocks, dead limbs or other material that could fall on the shelter.
+
+Building a shelter
+
+- Size: the shelter should be large enough and require minimal effort to build.
+- Ventilation: a shelter needs fresh air and a way for carbon monoxide to escape.
+- Pitch and tightness: a covering sheds rain and snow only when stretched tight at an angle of 40 to 60 degrees. Do not touch the material when water is running over it, as this will let water drip in.
+- Insulation: pine boughs, moss, and grasses can insulate the shelter and the ground. When at rest, a person loses as much as 80 percent of body heat to the ground.
+- Framework: it must be strong enough to support the covering, snow or rain, and to resist strong wind.
+
+Immediate action shelters can be put up quickly: a wall or building, a vehicle, a tarp, poncho, piece of plastic or space blanket, or a cave or rock outcropping. Natural shelters include rocky crevices, small depressions, large rocks on the sheltered side of hills, clumps of bushes, low-hanging limbs and fallen trees with thick branches.
+
+A tarp or poncho lean-to: tie a rope to each corner of one long side; tie the ropes about waist high on two trees 7 to 10 feet apart, with the back of the lean-to into the wind; stake the other side to the ground; put brush or gear at the sides for protection from wind and rain; put leaves or pine needles inside to reduce heat loss to the ground.
+
+Source: ATP 3-50.21, Survival, Department of the Army, chapter 6, Shelter and Clothing (wording shortened). Approved for public release; distribution is unlimited. Public domain.
+
+Carbon monoxide
+---------------
+
+Carbon monoxide (CO) is an odorless, colorless gas that kills without warning. Many household items including gas- and oil-burning furnaces, portable generators, and charcoal grills produce this poison gas.
+
+The most common symptoms of CO poisoning are headache, dizziness, weakness, upset stomach, vomiting, chest pain, and confusion. CO symptoms are often described as "flu-like." If you breathe in a lot of CO, it can make you pass out or kill you. People who are sleeping or drunk can die from CO poisoning before they have symptoms.
+
+- Install battery-operated or battery back-up CO detectors near every sleeping area in your home.
+- Never use a generator inside your home or garage, even if doors and windows are open. Only use generators outside, more than 20 feet away from any windows, doors, and vents.
+- Never heat your house with a gas oven.
+- Never burn charcoal indoors.
+- Never use a portable gas camp stove indoors.
+- Don't cook or burn anything on a stove or fireplace that isn't vented.
+- Never run a car or truck inside a garage that is attached to a house, even with the garage door open.
+
+Source: CDC, Carbon Monoxide (CO) Poisoning Basics (cdc.gov/carbon-monoxide). Public domain.
+
+Battery fire safety
+-------------------
+
+Lithium-ion batteries and other types of batteries present fire dangers if you don't follow product instructions when using, storing or disposing of them.
+
+Take C.H.A.R.G.E. of battery safety:
+
+- C: Choose certified products.
+- H: Handle with care.
+- A: Always stay alert.
+- R: Recycle properly.
+- G: Get out quickly.
+- E: Educate others.
+
+Stop using lithium-ion batteries if you notice an odor, change in color, too much heat, change in shape, leaking or odd noises. Don't put lithium-ion batteries in the trash; recycle them at your local battery recycling location. Store spare lithium-ion batteries away from anything that can burn. Don't put lithium-ion batteries in direct sunlight or keep them in hot cars.
+
+Transcriber's note: this applies to power banks, phones, braille notetakers and other devices with lithium-ion batteries.
+
+Source: US Fire Administration (FEMA), Battery Fire Safety (usfa.fema.gov). Public domain.
+
+PART 6. MIND AND SAFETY
+=======================
+
+After a disaster: what to expect
+--------------------------------
+
+Given the damage or disruption that can occur after disaster events, it is not surprising that almost everyone has reactions early. Initial relief to be alive may be followed by distress, fear, or anger. People may find it hard to stop thinking about the situation, have trouble sleeping, or feel keyed up or on edge. For most people those reactions will lessen over the first few weeks after the event. For those who lost a loved one, were injured, or were forced to relocate, reactions may be more intense and longer lasting.
+
+Support also comes from going through a shared event. Those affected are or may become connected and help each other cope.
+
+Source: VA National Center for PTSD, What to Expect in the Wake of Disaster Events (ptsd.va.gov). Public domain.
+
+Self-care after disaster events
+-------------------------------
+
+Healing doesn't mean you'll completely forget the event. But you can get better at managing your feelings of distress.
+
+- Increase your sense of safety. To stay grounded in the present moment, focus on your breathing, sensations like sight, sound, smell, and touch, or even counting. Getting help with everyday tasks can also reduce feelings of being overwhelmed.
+- Find ways to be calmer. Practice slow, steady breathing and muscle relaxation. Reduce exposure to things that raise your anxiety, like the news, particularly before sleep.
+- Manage feelings of anger. Build in whatever activities help you reduce your anger, like exercise, journaling, or simply taking a break to calm down.
+- Stay connected with others. Being with others gives you a chance to both give and receive support. Helping other people in need can lift your mood and make you feel less alone.
+- Work through loss. If you are grieving, find a way to honor the losses, such as writing about your loss or creating a ritual, ceremony, or service.
+- Improve your sense of control. Decide what your most important problems are. Break problems down into small steps so you are not overwhelmed. Ask for help. Pick simple steps you can achieve daily.
+
+There is no standard timeline for recovering from a disaster event. Talk when you need to; listen when you can. You don't have to talk when you don't feel like it. Social support is key. Give it time.
+
+If you are distressed, or unable to function well, consider seeking help. The sooner you get help, the sooner you will feel better.
+
+Source: VA National Center for PTSD, Self-Care After Disaster Events (ptsd.va.gov). Public domain. Shortened.
+
+Storing firearms safely
+-----------------------
+
+Creating time and space between crisis and action provides crucial moments to face life's challenges.
+
+A cable gun lock is a flexible, steel cable (often coated in plastic) with a secure locking mechanism. It is threaded through the firearm's action, often the ejection port or chamber, to prevent it from being loaded or fired. To lock:
+
+1. Safely confirm the firearm is unloaded.
+2. Thread the cable through the firearm.
+3. With the key turned to the farthest clockwise position, insert the loose end of the cable into the padlock.
+4. Turn and remove the key. Check that the cable is secure.
+
+A lockbox is a strong, portable container used to safely store a firearm when it is not being used. It has a secure lock, like a key, number code, or fingerprint reader. It helps keep guns away from children, visitors, or anyone who should not have access.
+
+A gun safe is a heavy, secure storage unit, usually made of solid steel, used to keep firearms locked away when not in use.
+
+Every Veteran is eligible to receive a free cable-style gun lock from their local VA facility, with no paperwork required. If you're a Veteran or Service member in crisis or concerned about one, contact the Veterans Crisis Line: dial 988 then press 1, or text 838255.
+
+Source: US Department of Veterans Affairs, Lethal Means Safety pages (va.gov/reach/lethal-means). Public domain.
+
+Help lines
+----------
+
+- Emergency: 911 in the United States (999 or 112 in the United Kingdom and much of Europe).
+- Suicide and Crisis Lifeline: call or text 988 (Veterans press 1).
+- Disaster Distress Helpline: 1-800-985-5990.
+
+Source: VA Veterans Crisis Line; SAMHSA Disaster Distress Helpline. Public domain.
+
+SOURCES AND LICENCES
+====================
+
+Public domain (works of the US government)
+------------------------------------------
+
+- International Code of Signals, Pub. 102, 1969 edition, US Naval Oceanographic Office. Internet Archive item pub-102.
+- TM 11-459, International Morse Code (Instruction), Department of the Army, 1957. Internet Archive item Tm11-4591957.
+- National Weather Service, NOAA Weather Radio pages, weather.gov/nwr.
+- CDC, Cardiac Arrest; Heat-related Illnesses (NIOSH); Preventing Hypothermia; Preventing Frostbite; How to Make Water Safe in an Emergency; Keep Food Safe After a Disaster or Emergency; Symptoms of Botulism; Home-Canned Foods; Carbon Monoxide Poisoning Basics; cdc.gov. Materials developed by CDC are available free of charge on cdc.gov; their use here does not imply endorsement by CDC or the US government.
+- National Heart, Lung, and Blood Institute, Cardiac Arrest: Treatment, nhlbi.nih.gov.
+- FM 4-25.11, First Aid, 2002. Approved for public release; distribution is unlimited. Internet Archive item FM4-25x11.
+- Tactical Combat Casualty Care Handbook, version 5, Center for Army Lessons Learned, 2017. Internet Archive item 17-13-tactical-combat-casualty-care-handbook-ver-5-may-2017.
+- Emergency Childbirth, Medical Self-Help Training Course, Lesson 11, Office of Civil Defense and Public Health Service. Project Gutenberg ebook 26923 (the text only; the Project Gutenberg name and licence are not used).
+- ATP 3-50.21, Survival, Department of the Army. Approved for public release; distribution is unlimited. Internet Archive item survival-atp-3-50-21.
+- US Fire Administration, Battery Fire Safety, usfa.fema.gov.
+- VA National Center for PTSD, disaster pages, ptsd.va.gov; VA Lethal Means Safety pages, va.gov/reach/lethal-means.
+
+Open Government Licence v3.0
+----------------------------
+
+- NHS website pages: Burns and scalds; Broken leg; Anaphylaxis; Symptoms of a stroke. Contains public sector information licensed under the Open Government Licence v3.0 (nationalarchives.gov.uk/doc/open-government-licence/version/3/). Copyright and database rights in NHS website content are released under the Open Government Licence.
+
+Creative Commons Attribution-ShareAlike 4.0
+-------------------------------------------
+
+- CAWST (Centre for Affordable Water and Sanitation Technology), Calgary, Canada: Boiling, Chlorine (Sodium Hypochlorite) and Solar Disinfection (SODIS) fact sheets, February 2018, resources.cawst.org. Licensed under creativecommons.org/licenses/by-sa/4.0/. These three parts were shortened; the shortened parts are shared under the same licence.
+
+This set
+--------
+
+The selection, the transcriber's notes and the layout are by the Digital Accessibility Toolkit (GetBraille.com), and are dedicated to the public domain (CC0 1.0). Each source keeps its own licence, given above.
