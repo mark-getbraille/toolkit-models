@@ -187,6 +187,8 @@ MODULES = [
     "construction_plans",   # house and farm plans with their PDFs, FEMA safe rooms, NPS briefs, plan books (cplan:)
     # openly licensed sources from the research notes of 2026-11-28 (group A only: the toolkit is sold)
     "access_refs",          # NCD reports, World Bank (CC BY), Whaikaha, NHS, Inclusive Design, DGS, Ace, MathCAT, Speech Dispatcher (aref:)
+    "dictionary_refs",      # GCIDE (Webster 1913 corrected), Roget 1911, Moby Thesaurus, Lewis and Short Latin (lex:)
+    "gov_refs",             # MeSH, MyHealthfinder, NIAID, NIEHS, NHGRI, EIA, NWS, SWPC, Met Office, HSE, OS Open Names (govref:)
     "open_textbooks",       # Crowell, Kuphaldt, NIST e-Handbook, MacTutor, SICP, D2L, AOSA, Turing Way, Carpentries, OSSU, African Minds, NWE (otext:)
 ]
 

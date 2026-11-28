@@ -113,12 +113,22 @@ def ncd_book(name, work, cache=None, left_out=None, limit=None):
         title = B.first_heading(page_html) or url.rstrip("/").rsplit("/", 1)[-1]
         summary = B._Cleaner({}, url).clean(B.article_content(page_html, {"content": G.MAIN, "drop": G.DROP}))
         body = summary
-        pdf = next((u for u in G.pdf_links(url, r"/assets/uploads/reports/.*\.pdf$", cache)), "")
-        if pdf:
+        files = G.pdf_links(url, r"/assets/uploads/reports/.*\.(docx?|pdf)$", cache)
+        word = next((u for u in files if re.search(r"\.docx$", u)), "")
+        pdf = next((u for u in files if u.endswith(".pdf")), "")
+        text, source = "", ""
+        if word:                         # the owner prefers Word files: the report is read from it when offered
+            try:
+                text, source = G.docx_html(B.fetch(word, cache, binary=True)), word
+            except Exception:  # noqa: BLE001 - a damaged Word file: the PDF is read instead
+                text = ""
+        if not text and pdf:
             text, _n = PM.pdf_item_body(pdf, cache, left_out, title)
-            if text:
-                body += f'<h2>The whole report</h2><p>From <a href="{B.esc(pdf)}">{B.esc(pdf)}</a>.</p>' + text
-                book.originals.append({"url": pdf, "kind": "pdf"})
+            source = pdf
+        if text:
+            body += f'<h2>The whole report</h2><p>From <a href="{B.esc(source)}">{B.esc(source)}</a>.</p>' + text
+        for u in ([word] if word else []) + [u for u in files if u != word]:     # the Word file first
+            book.originals.append({"url": u, "kind": u.rsplit(".", 1)[-1]})
         book.pages.append(B.Page(B.slug(url.rstrip("/").rsplit("/", 1)[-1], 60), title, body, 0, ""))
         book.originals.append({"url": url, "kind": "html"})
     return book
@@ -228,19 +238,22 @@ GUIDES = [
 
 WIPO_TERMS = "https://www.wipo.int/en/web/terms-of-use"
 WIPO_TEXT = r"new WIPO online publications and other online content are issued under an Attribution 4\.0 International"
-PDFS = [
-    dict(group=GROUP, name="abc_charter_accessible_publishing", title="Charter for Accessible Publishing (Accessible "
-         "Books Consortium)", subject="Accessible publishing", publisher="Accessible Books Consortium (WIPO)",
-         country="International", licence="CC BY 4.0", licence_url=G.CC_BY_4,
-         pdf="https://www.wipo.int/documents/102554/102064/abc_charter.pdf", page="https://www.wipo.int/web/abc/"
-         "publishing", licence_page=WIPO_TERMS, licence_text=WIPO_TEXT, level="reference", published="2020",
-         description="The Accessible Books Consortium's Charter for Accessible Publishing: the eight principles "
-                     "publishers sign to make their e-books and digital publications usable by people who are "
-                     "blind, have low vision or are otherwise print disabled.",
-         notice="Source: World Intellectual Property Organization (WIPO), Accessible Books Consortium. Under WIPO's "
-                "terms of use, its online content published since November 2016 is issued under the Creative "
-                "Commons Attribution 4.0 International licence (CC BY 4.0); this copy is not endorsed by WIPO."),
-]
+PDFS = []
+# The Charter, read from its Word file (the owner prefers Word files); its PDF is listed after it in the originals.
+CHARTER_SPEC = dict(
+    name="abc_charter_accessible_publishing", title="Charter for Accessible Publishing (Accessible Books Consortium)",
+    subject="Accessible publishing", group=GROUP, publisher="Accessible Books Consortium (WIPO)",
+    country="International", licence="CC BY 4.0", licence_url=G.CC_BY_4,
+    docx="https://www.wipo.int/documents/102554/102064/abc_charter.docx", source="https://www.wipo.int/web/abc/"
+    "publishing", other_formats=[("https://www.wipo.int/documents/102554/102064/abc_charter.pdf", "pdf")],
+    licence_page=WIPO_TERMS, licence_text=WIPO_TEXT, published="2020",
+    description="The Accessible Books Consortium's Charter for Accessible Publishing: the eight principles publishers "
+                "sign to make their e-books and digital publications usable by people who are blind, have low vision "
+                "or are otherwise print disabled.",
+    notice="Source: World Intellectual Property Organization (WIPO), Accessible Books Consortium. Under WIPO's terms "
+           "of use, its online content published since November 2016 is issued under the Creative Commons Attribution "
+           "4.0 International licence (CC BY 4.0); this copy is not endorsed by WIPO.")
+CHARTER_BOOK, CHARTER_SIGN = G.docx_maker(PREFIX, CHARTER_SPEC)
 
 # Disability and the Global South: one book per issue (the issue pages list each article's PDF).
 DGS = "https://dgsjournal.org"
@@ -341,7 +354,7 @@ def keys_of(entries):
 NCD_KEYS = [f"{PREFIX}:ncd_reports:{p}" for p in NCD_PIECES]
 WB_KEYS = [f"{PREFIX}:worldbank:{n}" for n in WORLD_BANK]
 DGS_KEYS = [f"{PREFIX}:dgs:{s}" for s in DGS_ISSUES]
-GUIDE_KEYS = [f"{PREFIX}:whaikaha"] + keys_of(GUIDES) + keys_of(PDFS) + DGS_KEYS
+GUIDE_KEYS = [f"{PREFIX}:whaikaha"] + keys_of(GUIDES) + [f"{PREFIX}:abc_charter_accessible_publishing"] + DGS_KEYS
 SOFTWARE_KEYS = [f"{PREFIX}:daisy_ace", f"{PREFIX}:mathcat", f"{PREFIX}:speech_dispatcher_manual"]
 
 INDEX_SECTIONS = [
@@ -357,7 +370,8 @@ INDEX_SECTIONS = [
        "Free to reproduce with credit but \"not for re-sale\": waiting for UKAAF's written permission.")]),
     ("Guides on access and inclusion", "Plain guides from governments and designers.",
      [("key", f"{PREFIX}:whaikaha", "Whaikaha, Ministry of Disabled People (New Zealand)")] +
-     [("key", k, e["title"]) for k, e in zip(keys_of(GUIDES + PDFS), GUIDES + PDFS)]),
+     [("key", k, e["title"]) for k, e in zip(keys_of(GUIDES), GUIDES)] +
+     [("key", f"{PREFIX}:abc_charter_accessible_publishing", CHARTER_SPEC["title"])]),
     ("Accessibility software", "Documentation of free accessibility programs.",
      [("key", f"{PREFIX}:daisy_ace", ACE_SPEC["title"]), ("key", f"{PREFIX}:mathcat", MATHCAT_SPEC["title"]),
       ("key", f"{PREFIX}:speech_dispatcher_manual", "Speech Dispatcher manual"),
@@ -374,7 +388,8 @@ INDEX_BOOK, INDEX_SIGN = X.index_maker(
 
 MAKERS = {"index": (INDEX_BOOK, INDEX_SIGN), "ncd_reports": (ncd_book, ncd_sign), "worldbank": (WB_BOOK, WB_SIGN),
           "whaikaha": (WHAIKAHA_BOOK, WHAIKAHA_SIGN), "dgs": (DGS_BOOK, DGS_SIGN), "daisy_ace": (ACE_BOOK, ACE_SIGN),
-          "mathcat": (MATHCAT_BOOK, MATHCAT_SIGN), "speech_dispatcher_manual": (speechd_book, speechd_sign)}
+          "mathcat": (MATHCAT_BOOK, MATHCAT_SIGN), "speech_dispatcher_manual": (speechd_book, speechd_sign),
+          "abc_charter_accessible_publishing": (CHARTER_BOOK, CHARTER_SIGN)}
 PIECES = {"ncd_reports": lambda: list(NCD_PIECES), "worldbank": lambda: list(WORLD_BANK),
           "dgs": lambda: list(DGS_ISSUES)}
 WORDS = {

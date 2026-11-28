@@ -23,7 +23,9 @@ the modules at its end).
 
 import datetime
 import gzip
+import hashlib
 import html
+import io
 import os
 import re
 import sys
@@ -521,3 +523,111 @@ def dated(text):
 def address_host(url):
     """The host of an address ("www.example.org")."""
     return urllib.parse.urlsplit(url).hostname or ""
+
+
+# ====================================================================== Word files (the owner prefers them)
+
+W_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+
+
+def docx_html(data):
+    """The HTML of a Word (.docx) file's body: headings (the "Heading 1" to "Heading 6" and "Title" styles) as
+    <h2>..<h6>, list paragraphs as list items, other paragraphs as <p>, tables as tables; the words unchanged.
+    Pictures are left out (their descriptions, when the file has them, are kept as "Picture: ...")."""
+    import xml.etree.ElementTree as ET
+    import zipfile
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        root = ET.fromstring(z.read("word/document.xml"))
+    body = root.find(f"{W_NS}body")
+    out, in_list = [], False
+
+    def words(el):
+        parts = []
+        for node in el.iter():
+            if node.tag == f"{W_NS}t" and node.text:
+                parts.append(node.text)
+            elif node.tag in (f"{W_NS}tab",):
+                parts.append(" ")
+            elif node.tag in (f"{W_NS}br", f"{W_NS}cr"):
+                parts.append(" ")
+            elif node.tag.endswith("}docPr") and node.get("descr"):
+                parts.append(f" (Picture: {node.get('descr')}) ")
+        return " ".join("".join(parts).split())
+
+    for el in list(body) if body is not None else []:
+        if el.tag == f"{W_NS}tbl":
+            if in_list:
+                out.append("</ul>")
+                in_list = False
+            rows = []
+            for tr in el.iter(f"{W_NS}tr"):
+                cells = [html.escape(words(tc)) for tc in tr.iter(f"{W_NS}tc")]
+                rows.append("<tr>" + "".join(f"<td>{c}</td>" for c in cells) + "</tr>")
+            out.append("<table>" + "".join(rows) + "</table>")
+            continue
+        if el.tag != f"{W_NS}p":
+            continue
+        text = words(el)
+        if not text:
+            continue
+        style = el.find(f"{W_NS}pPr/{W_NS}pStyle")
+        style = (style.get(f"{W_NS}val") if style is not None else "") or ""
+        listed = el.find(f"{W_NS}pPr/{W_NS}numPr") is not None or style.lower().startswith("list")
+        m = re.match(r"(?i)^(?:heading|titre|überschrift)\s*(\d)$", style)
+        level = int(m.group(1)) + 1 if m else (2 if style.lower() == "title" else 0)
+        if listed and not level:
+            if not in_list:
+                out.append("<ul>")
+                in_list = True
+            out.append(f"<li>{html.escape(text)}</li>")
+            continue
+        if in_list:
+            out.append("</ul>")
+            in_list = False
+        if level:
+            level = min(6, level)
+            out.append(f"<h{level}>{html.escape(text)}</h{level}>")
+        else:
+            out.append(f"<p>{html.escape(text)}</p>")
+    if in_list:
+        out.append("</ul>")
+    return "".join(out)
+
+
+def docx_maker(prefix, spec):
+    """(make, sign) of one book made from a Word file (spec["docx"]), the owner's preferred format; the PDF and any
+    other formats offered (spec["other_formats"]: [(address, kind)]) are listed after it in the book's originals.
+    Its licence line is checked on spec["licence_page"] at every build; one page per first-level heading."""
+
+    def make(name, work, cache=None, left_out=None, limit=None):
+        import build_textbooks as B
+        left_out = left_out if left_out is not None else []
+        if not licence_still_stated(spec["licence_page"], spec["licence_text"], cache):
+            left_out.append({"title": spec["title"], "reason": f"Its licence page ({spec['licence_page']}) no longer "
+                             "states the licence that was checked."})
+            return None
+        if not K.readable(spec["docx"], cache):
+            left_out.append({"title": spec["title"], "reason": "The site's robots.txt does not allow its Word file."})
+            return None
+        data = B.fetch(spec["docx"], cache, binary=True)
+        book = K.new_book(f"{prefix}_{spec['name']}", spec["title"], spec["subject"], spec["group"],
+                          spec["publisher"], spec["licence"], spec["licence_url"], spec.get("source") or spec["docx"],
+                          spec["description"], spec["notice"], country=spec.get("country", "International"),
+                          changes="its Word file made into web pages (pictures left out)")
+        parts = re.split(r"(?=<h2>)", docx_html(data))
+        for number, part in enumerate(p for p in parts if p.strip()):
+            m = re.match(r"<h2>(.*?)</h2>", part)
+            title = html.unescape(m.group(1)) if m else spec["title"]
+            book.pages.append(B.Page(f"{number:02d}-{B.slug(title, 50)}", title, part, 0, ""))
+        if limit:
+            book.pages = book.pages[:limit]
+        book.published = spec.get("published", "")
+        book.originals = [{"url": spec["docx"], "kind": "docx", "size": len(data),
+                           "sha256": hashlib.sha256(data).hexdigest()}] + \
+            [{"url": u, "kind": k} for u, k in spec.get("other_formats", [])]
+        return book
+
+    def sign(name):
+        return K.last_modified(spec["docx"]) or ""
+
+    return make, sign

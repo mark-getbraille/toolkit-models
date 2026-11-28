@@ -20,6 +20,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import access_refs as AR  # noqa: E402
 import build_textbooks as B  # noqa: E402
+import dictionary_refs as DR  # noqa: E402
+import gov_refs as GR  # noqa: E402
 import more_refs  # noqa: E402
 import open_refs_kit as G  # noqa: E402
 import open_textbooks as OT  # noqa: E402
@@ -30,6 +32,8 @@ import sources  # noqa: E402
 MODULES = {
     "access_refs": (AR, "aref", ["aref-policy", "aref-guides", "aref-software"], "access-refs"),
     "open_textbooks": (OT, "otext", ["otext-science", "otext-computing", "otext-open-books"], "open-textbooks"),
+    "gov_refs": (GR, "govref", ["govref-health", "govref-science", "govref-safety", "govref-places"], "gov-refs"),
+    "dictionary_refs": (DR, "lex", [], "dictionary-refs"),
 }
 SELF = [m for m, *_ in MODULES.values()]
 
@@ -48,8 +52,9 @@ def test_registered_and_word_sizes():
             assert keys and len(keys) == len(set(keys)) <= 256, word
             assert all(k.startswith(prefix + ":") for k in keys), word
         assert set(sources.expand_keys([every])) == set(module.COLLECTION.own_keys()), name
-        themed = set().union(*(sources.expand_keys([w]) for w in words))
-        assert themed | {f"{prefix}:index"} == set(module.COLLECTION.own_keys()), name
+        if words:
+            themed = set().union(*(sources.expand_keys([w]) for w in words))
+            assert themed | {f"{prefix}:index"} == set(module.COLLECTION.own_keys()), name
         assert set(module.LICENCE_LINES) <= set(sources.LICENCE_LINES)
         for row in module.NOT_INCLUDED:
             assert row in sources.NOT_INCLUDED
@@ -71,7 +76,8 @@ def test_groups_exist_and_licences_are_open():
 
 def test_maker_specs_are_open():
     for spec in (AR.ACE_SPEC, AR.MATHCAT_SPEC, AR.DGS_SPEC, AR.WHAIKAHA_ENTRY, OT.SOCRATIC_SPEC, OT.NIST_SPEC,
-                 OT.OSSU_SPEC, OT.FPB_SPEC, OT.EXERCISM_SPEC, OT.NWE_ENTRY, OT.TURING_ENTRY):
+                 OT.OSSU_SPEC, OT.FPB_SPEC, OT.EXERCISM_SPEC, OT.NWE_ENTRY, OT.TURING_ENTRY, GR.HSE_ENTRY,
+                 AR.CHARTER_SPEC):
         assert spec["group"] in sources.GROUPS
         assert B.licence_kind(B.licence_short(spec["licence"])) in ("open", "share-alike"), spec["name"]
         assert spec["description"] and spec["notice"]
@@ -285,3 +291,78 @@ def test_turing_way_addresses(monkeypatch):
     monkeypatch.setattr(D, "guide_book", fake_guide)
     OT.TURING_BOOK("the_turing_way", "/nonexistent")
     assert seen["urls"] == ["https://book.the-turing-way.org/foreword/background"]
+
+
+def test_docx_html_and_maker(monkeypatch):
+    import io
+    import zipfile
+    w = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+    doc = (f'<w:document {w}><w:body>'
+           '<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>The Charter</w:t></w:r></w:p>'
+           '<w:p><w:r><w:t>Publishers </w:t></w:r><w:r><w:t>agree.</w:t></w:r></w:p>'
+           '<w:p><w:pPr><w:numPr/></w:pPr><w:r><w:t>First point</w:t></w:r></w:p>'
+           '<w:tbl><w:tr><w:tc><w:p><w:r><w:t>A</w:t></w:r></w:p></w:tc></w:tr></w:tbl>'
+           '</w:body></w:document>')
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("word/document.xml", doc)
+    data = buf.getvalue()
+    out = G.docx_html(data)
+    assert out == ("<h2>The Charter</h2><p>Publishers agree.</p><ul><li>First point</li></ul>"
+                   "<table><tr><td>A</td></tr></table>")
+    monkeypatch.setattr(G, "licence_still_stated", lambda page, rule, cache=None: True)
+    monkeypatch.setattr(G.K, "readable", lambda url, cache=None: True)
+    monkeypatch.setattr(B, "fetch", lambda url, cache=None, binary=False, **k: data)
+    book = AR.CHARTER_BOOK("abc_charter_accessible_publishing", "/nonexistent")
+    assert [p.title for p in book.pages] == ["The Charter"]
+    kinds = [o["kind"] for o in book.originals]
+    assert kinds[0] == "docx" and "pdf" in kinds and book.originals[0]["sha256"]     # the Word file first
+
+
+def test_gov_refs_details(tmp_path):
+    import gzip
+    xml = ("<DescriptorRecordSet><DescriptorRecord><DescriptorUI>D1</DescriptorUI><DescriptorName><String>Made-up "
+           "Fever</String></DescriptorName><TreeNumberList><TreeNumber>C01.1</TreeNumber></TreeNumberList>"
+           "<SeeRelatedList><SeeRelatedDescriptor><DescriptorReferredTo><DescriptorName><String>Made-up Chill</String>"
+           "</DescriptorName></DescriptorReferredTo></SeeRelatedDescriptor></SeeRelatedList><ConceptList>"
+           "<Concept PreferredConceptYN=\"Y\"><ScopeNote>A made-up rise in heat. </ScopeNote><TermList><Term>"
+           "<String>Made-up Fever</String></Term><Term><String>Pretend Pyrexia</String></Term></TermList></Concept>"
+           "</ConceptList></DescriptorRecord></DescriptorRecordSet>")
+    path = tmp_path / "desc.gz"
+    path.write_bytes(gzip.compress(xml.encode()))
+    (name, rec), = GR.mesh_records(str(path))
+    assert name == "Made-up Fever" and rec["notes"] == ["A made-up rise in heat."]
+    assert rec["terms"] == ["Pretend Pyrexia"] and rec["see"] == ["Made-up Chill"] and rec["trees"] == ["C01.1"]
+    page = GR.mesh_entry_html(name, rec, {"Made-up Chill": ("words-made", "w-Made-up-Chill")})
+    assert 'href="words-made#w-Made-up-Chill"' in page and "Tree numbers: C01.1" in page
+    rows = [{"NAME1": "Made Hill", "NAME2": "", "TYPE": "landform", "LOCAL_TYPE": "Hill Or Mountain",
+             "POPULATED_PLACE": "Madeton", "DISTRICT_BOROUGH": "", "POSTCODE_DISTRICT": "MT1",
+             "GEOMETRY_X": "100", "GEOMETRY_Y": "200"}]
+    assert "Made Hill: near Madeton; postcode district MT1; grid position 100 E, 200 N" in GR.os_page_html(rows)
+    assert GR.OS_KEEP == {"populatedPlace", "landform", "hydrography", "other"}
+    assert re.match(GR.HSE_ENTRY["pages"], "https://www.hse.gov.uk/coshh/basics/") and \
+        not re.match(GR.HSE_ENTRY["pages"], "https://www.hse.gov.uk/news/2026.htm")
+    assert GR.MYHF_NOTICE.startswith("Content source: MyHealthfinder, https://odphp.health.gov/myhealthfinder")
+    # the sources that keep programs out are links only, never books
+    built = " ".join(str(e) for e in GR.COLLECTION.guides.values())
+    for host in ("ninds.nih.gov", "nibib.nih.gov", "spc.noaa.gov", "research.fs.usda.gov", "rarediseases"):
+        assert host not in built
+
+
+def test_dictionary_parsers():
+    table = DR.gcide_entities("204 132  84 <aum/    auml      \\\"a            ä   ae    a umlaut\n"
+                              "221 145  91 <ae/     aelig     \\ae            æ   ae    ligature ae\n")
+    assert table == {"aum": "ä", "ae": "æ"}
+    text = ("<p><ent>Made</ent><br/\n<hw>Made</hw>, <pos>a.</pos> <def>Not real; <ae/ther.</def><br/\n"
+            "[<source>1913 Webster</source>]</p>\n<p><note><hand/ A note.</note></p>\n"
+            "<p><ent>Zed</ent><br/\n<def>The letter <aum/ <omac/.</def></p>")
+    entries = DR.gcide_entries([text], table)
+    assert entries == {"Made": ["Made, a. Not real; æther.", "☞ A note."], "Zed": ["The letter ä ō."]}
+    roget = ("CLASS I\nWORDS EXPRESSING ABSTRACT RELATIONS\n\nSECTION I.\nEXISTENCE\n\n1. Existence — N. existence,\n"
+             "being.\n     reality, actuality.\nV. exist, be.\n\n2. Inexistence — N. inexistence.\n")
+    heads = DR.roget_headings(roget)
+    assert [(h[2], h[3]) for h in heads] == [("1", "Existence"), ("2", "Inexistence")]
+    assert heads[0][0] == "Class I: Words expressing abstract relations" and heads[0][1] == "Section I: Existence"
+    assert heads[0][4] == ["N. existence, being.", "reality, actuality.", "V. exist, be."]
+    assert DR.moby_entries("alpha,beta,gamma\nlone\nbeta,alpha\n") == {"alpha": ["beta", "gamma"], "beta": ["alpha"]}
+    assert DR.gutenberg_text.__doc__
