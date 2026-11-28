@@ -55,6 +55,7 @@ import subprocess
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 REPO = "mark-getbraille/toolkit-models"
@@ -191,7 +192,22 @@ class GitHub:
         os.makedirs(os.path.dirname(os.path.abspath(dest)), exist_ok=True)
         code, _o, _e = run_gh(["release", "download", tag, "-p", name, "-O", dest, "--clobber", "--repo", self.repo],
                               check=False)
-        return code == 0 and os.path.exists(dest)
+        if code == 0 and os.path.exists(dest):
+            return True
+        try:                                       # the repository is public: its plain download address
+            url = f"https://github.com/{self.repo}/releases/download/{tag}/{urllib.parse.quote(name)}"
+            req = urllib.request.Request(url, headers={"User-Agent": "toolkit-models-shelves"})
+            with urllib.request.urlopen(req, timeout=300) as r, open(dest, "wb") as f:
+                while True:
+                    chunk = r.read(1 << 20)
+                    if not chunk:
+                        break
+                    f.write(chunk)
+            return True
+        except (urllib.error.URLError, OSError):
+            if os.path.exists(dest):
+                os.remove(dest)
+            return False
 
 
 def asset_names(releases):

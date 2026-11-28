@@ -107,6 +107,16 @@ that limit, so the books are now spread over several releases, "shelves" (`textb
   "0 books"), refuses a catalogue shorter than the published one, uploads the new one under a temporary name before
   it replaces the old one, and the clean-up deletes only an older copy of a book the catalogue lists.
 
+The repair of 28 November 2026 (Actions > **Repair textbooks catalogue** > Run workflow; `tools/repair_textbooks.py`).
+Before these rules, the full release made `textbooks.json` disappear and the merges that followed deleted older books
+their short catalogue did not list; "Build textbooks" and "Textbooks hourly backfill" were switched off to stop it.
+The repair moves the manifests waiting in `textbooks` to `textbooks-manifests` (each copy checked before the original
+is deleted), deletes half-uploaded files, puts `textbooks.json` back together (`tools/recover_textbooks_catalogue.py`:
+the last saved catalogue in `tools/recovery-2026-11-28/`, every book file that still exists, the waiting manifests,
+and books no catalogue knew read from their own ZIM files and marked `recovered`), checks and publishes it, and can
+switch the two build workflows back on. Leave "Dry run" ticked first to see what it would do; untick it to repair.
+Its summary page lists the keys to build again, in batches to paste into Build textbooks > keys.
+
 The files are ordinary ZIM files, so the free Kiwix apps (Windows, Android, iOS, kiwix-serve) open them too.
 
 What is built (`textbooks/sources.py` lists every source, the licence lines that were checked, and what was left out
