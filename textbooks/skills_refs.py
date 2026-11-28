@@ -12,8 +12,8 @@ privacy, security and digital safety". Keys: skref:<name>. Request words (each a
                      Simon Tatham's puzzle rules and FreeSewing's documentation
   skills-refs        every book of this module, with the index
 The skills-related Stack Exchange sites, Wikiversity and Appropedia are Kiwix libraries: the library does not rebuild
-them; the Stack Exchange ones are listed (reference only) in stack_exchange.py, and Wikiversity and Appropedia get a
-label here (KIWIX_LABELS) for the toolkit's Kiwix library.
+them; the Stack Exchange ones are listed (reference only) in stack_exchange.py, Wikiversity gets a label here
+(KIWIX_LABELS) for the toolkit's Kiwix library, and Appropedia already has survival.py's.
 
 What this module builds, in plain words, each IN FULL (licence checked at every build):
   - GOV.UK (UK government): every "guide" and "answer" page, from the Content API (www.gov.uk/api; GOV.UK allows
@@ -64,8 +64,7 @@ GROUPS = {}                     # every group used here already exists
 # Kiwix libraries the toolkit lists from the Kiwix catalogue (not rebuilt here): their label in the toolkit.
 KIWIX_LABELS = {
     "wikiversity_en_all": "CC BY-SA 4.0 (Wikiversity contributors); learning resources and courses",
-    "appropedia_en_all": "CC BY-SA 4.0 (Appropedia contributors); appropriate technology how-to",
-}
+}                               # (Appropedia's label is survival.py's)
 
 # ====================================================================== GOV.UK (Content API)
 
@@ -591,8 +590,8 @@ NOT_INCLUDED = [
      "game indexes (CC BY 4.0) are built instead, and the games themselves are never included. Index: "
      "https://ifarchive.org/indexes/if-archive/info/ifdb/"),
     ("Stack Exchange hobby sites, Wikiversity and Appropedia (Kiwix libraries)", "Kiwix's own files are not "
-     "rebuilt; the Stack Exchange sites are listed as reference only in stack_exchange.py and Wikiversity and "
-     "Appropedia are labelled for the toolkit's Kiwix library. Index: https://library.kiwix.org/"),
+     "rebuilt; the Stack Exchange sites are listed as reference only in stack_exchange.py, Wikiversity is labelled "
+     "here and Appropedia in survival.py for the toolkit's Kiwix library. Index: https://library.kiwix.org/"),
 ]
 
 
