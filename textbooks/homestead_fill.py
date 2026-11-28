@@ -608,8 +608,9 @@ SECTIONS = [
         ("word", "apt-water", "Appropriate technology: Peace Corps water supply, wells, water purification and "
                               "sanitation manuals (request word)"),
         ("pack", "commons_homestead_stores", "Water purification, for the picture describer"),
-        ("link", "CAWST: household water treatment", "https://www.cawst.org/",
-         "its own terms (non-commercial); open it in a browser"),
+        ("key", "surv:cawst_water_treatment_fact_sheets", "CAWST household water treatment fact sheets (CC BY-SA "
+                                                          "4.0, in Survival and rebuilding)"),
+        ("key", "surv:cawst_biosand_filter_construction_manual", "CAWST Biosand Filter Construction Manual (CC BY 3.0)"),
         ("link", "SODIS: solar water disinfection", "https://www.sodis.ch/", "copyright of Eawag; open it in a browser"),
         ("link", "WHO: water, sanitation and health", "https://www.who.int/teams/environment-climate-change-and-"
                                                       "health/water-sanitation-and-health",
@@ -709,9 +710,10 @@ NOT_INCLUDED = [
     ("Water Supply and Water Purification (TM 5-295, 1942)", "Replaced by TM 5-700 (1961, built here) and TB MED 577 (2010, "
      "skill:army_tb_med_577_field_water_supplies_2010), "
      "both built here. Index: https://archive.org/details/TM5-295"),
-    ("CAWST household water treatment guides, Eawag's SODIS manual and WHO's household water treatment documents",
-     "Non-commercial licences or their makers' copyright. Link-only from hfill:index. Index: https://www.cawst.org/ "
-     "and https://www.sodis.ch/"),
+    ("Eawag's SODIS manual and WHO's household water treatment documents",
+     "Their makers' copyright or a non-commercial licence. Link-only from hfill:index. (CAWST's guides, once listed "
+     "here as non-commercial, are now openly licensed and built in survival.py, keys surv:cawst_..., linked from "
+     "hfill:index.) Index: https://www.sodis.ch/"),
     ("Army and Marine Corps meat, food inspection, blacksmith and field water manuals", "Already in the service skills "
      "collection (skill:accp_md0710_red_meats, skill:usmc_mci_meats_and_meat_cookery_1984, "
      "skill:army_tm_10_440_blacksmith_and_welder_1941, skill:accp_md0160_military_water_supply, "

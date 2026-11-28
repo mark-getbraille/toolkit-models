@@ -181,6 +181,8 @@ MODULES = [
     "music_learning",       # music theory (open textbooks, old books), method books, braille music, history, index (musiclearn:)
     "business_tax",         # IRS publications and instructions, IRS small business pages, FTC guides, bookkeeping, index (biz:)
     "everyday_maths",       # practical, business and mental arithmetic, units and the slide rule, index (emath:)
+    # survival and rebuilding, a new heading (the owner's request of 2026-11-28)
+    "survival",             # medicine, CAWST water, signals, food, blind living, lawful arms, index, braille set (surv:)
 ]
 
 _loaded = {}

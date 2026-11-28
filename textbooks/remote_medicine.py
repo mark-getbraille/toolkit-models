@@ -704,8 +704,9 @@ NOT_INCLUDED = [
     ("Tactical Combat Casualty Care (TCCC) guidelines and the Center for Army Lessons Learned TCCC Handbook (2017)",
      "Care under fire for combat medics: not built in this pass, so as not to cross the military medic collections "
      "(the Army Medical Department's courses, request word service-skills-medical, and the Navy's Hospital "
-     "Corpsman manuals); the CALL handbook has an Internet Archive copy (17-13-tactical-combat-casualty-care-"
-     "handbook-ver-5-may-2017) for a later pass, and the TCCC guidelines themselves are published in a book reader "
+     "Corpsman manuals); the CALL handbook (Internet Archive 17-13-tactical-combat-casualty-care-handbook-ver-5-"
+     "may-2017) is now built in the Survival and rebuilding heading (survival.py, surv:call_tccc_handbook_2017), "
+     "and the TCCC guidelines themselves are published in a book reader "
      "(books.allogy.com) that offers no file. "
      "Index: https://jts.health.mil/index.cfm/committees/cotccc"),
     ("Joint Trauma System guidelines not chosen", "The surgical and hospital ones (REBOA, thoracotomy, cranial "
