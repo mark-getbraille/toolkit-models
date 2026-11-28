@@ -68,6 +68,7 @@ SECTIONS = {
     "crafts": ("Arts and crafts", "arts:index"),
     "history": ("History", "hist:index"),
     "sports": ("Sports", "sport:index"),
+    "construction_plans": ("Construction plans and building resources", "cplan:index"),
 }
 
 # Program Downloader's folders on the B: drive (the owner's plan of 22 November 2026). Data packs and Original sources
@@ -110,6 +111,7 @@ SECTION_GUIDES = [
     ("teach:index", "Teaching and homeschooling", "teach-section"),
     ("arts:index", "Arts and crafts", "arts-crafts"),
     ("lang:index", "Languages", "languages-index"),
+    ("cplan:index", "Construction plans and building resources", "construction-plans"),
 ]
 
 # Where each part of the library lands on B: (release tags are matched by their first words).
