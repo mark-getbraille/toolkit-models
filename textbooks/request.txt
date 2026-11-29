@@ -8,5 +8,5 @@
 # 21 November (2): human and animal medicine labels (DailyMed, Drugs@FDA, Health Canada brand names), 23 books.
 # 21 November (3): animal sounds (NPS Sound Gallery descriptions and links).
 # 21 November (4): with the animal sounds book, the K-12 school books and open courses (LibreTexts, BCcampus, Illustrative Mathematics, Siyavula, OpenStax). Personal-use courses go in a later run.
-# 29 November (afternoon): rebuilding books lost when the catalogue could not be uploaded (part 3 of 3).
-veteran:veterans_crisis_line,vision:access_board_rx_labels,vision:aph_museum_articles,vision:bep_currency_access,vision:eeoc_visual_disabilities,vision:index,vision:nls_services,vision:orca_help,vision:rsa_blind_programs,wb:digital_gov_plain_language,wb:govuk_writing_standards,wb:gpo_style_manual,wb:navy_correspondence_manual,wb:nih_write_application,wb:nsf_pappg,wb:opm_assessment_decision_guide,wb:opm_classifiers_handbook,wb:opm_delegated_examining_handbook,wb:opm_measuring_employee_performance,wb:opm_position_classification_intro,wb:opm_structured_interviews,wb:opm_writing_editing_grade_guide,wb:plain_language_examples,wb:plain_language_guidelines,wb:sba_business_guide,wb:tongue_and_quill
+# 29 November (afternoon): the new Survival and rebuilding heading, with the braille emergency set.
+survival
