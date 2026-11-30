@@ -93,6 +93,9 @@ Sources, and why each may be used by a program:
       listed as a link-only, PERSONAL USE ONLY entry that the owner fetches himself (Program Downloader's "To do
       yourself" list); a classified marking leaves it out unless it was declassified and released (the
       release line then says so).
+  Recent manuals from the Internet Archive's inbox (category recent_manuals, manuals/recent_manuals.py)   a chosen
+      list of items of the inbox collection manuals_contributions ("ia_list", ia_list_entries): products from 2015
+      to today in the owner's groups 1 to 6 (TV and audio, phones, computers, cars, home appliances, software).
   Not used: ManualsLib and other manual-copying sites (their terms forbid automated use), nor the Internet Archive's
       copies of them (items such as manualsbase-id-2170, manualsonline-id-..., manualzilla-id-..., manualsplus_...:
       COPY_SITE_ITEMS, or an item whose metadata names one of NEVER_SITES): never put into any index (the owner's
@@ -1460,6 +1463,10 @@ def build(key, out_dir, limit, fetch):
     if cat.get("ia_whole") or cat.get("ia_mixed"):
         manual_entries += ia_collection_entries(fetch, key, cat, limit, notes,
                                                 {m.get("ia") for e in manual_entries for m in e.get("manuals") or [] if m.get("ia")})
+    if cat.get("ia_list"):
+        got = ia_list_entries(cat["ia_list"])
+        manual_entries += got
+        say(f"{key}: {len(got)} Internet Archive items from its chosen list")
     if cat.get("ia_exclude"):
         before = len(manual_entries)
         manual_entries = [e for e in manual_entries if not ia_excluded(e, cat["ia_exclude"])]
@@ -1540,6 +1547,23 @@ def build(key, out_dir, limit, fetch):
         say(f"{key}: the files of {filled} Internet Archive manuals found")
     entries += manual_entries
     return write(key, entries, out_dir, notes, fetch.requests if fetch else 0, robots_for_originals(fetch))
+
+
+def ia_list_entries(name):
+    """The entries of a category's chosen list of Internet Archive items ("ia_list": a JSON file beside this script
+    holding, for each item, its identifier, title, description, item_size, year and "type", the kind shown for it).
+    The list was chosen by hand from the Internet Archive's inbox collection manuals_contributions (see the file's
+    category module for how); copies of manual-copying sites are still left out here."""
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name), encoding="utf-8") as f:
+        docs = json.load(f)
+    out = []
+    for doc in docs:
+        if copy_site_item(doc.get("identifier"), doc):
+            continue
+        entry = ia_entry(doc)
+        entry["type"] = doc.get("type") or "manual"
+        out.append(entry)
+    return out
 
 
 def ia_collection_entries(fetch, key, cat, limit, notes, seen):

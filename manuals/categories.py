@@ -811,3 +811,8 @@ for _key, _cat in _CRAFT_TRADES.items():
 from homestead_fill_manuals import CATEGORY as _HOMESTEAD_SKILLS  # noqa: E402
 
 CATEGORIES["homestead_skills"] = _HOMESTEAD_SKILLS
+# Recent manuals from the Internet Archive's inbox (the owner's request of 2026-11-30, manuals/recent_manuals.py): the
+# products from 2015 to today of his manuals inbox groups 1 to 6, as a chosen list (ia_list).
+from recent_manuals import CATEGORY as _RECENT_MANUALS  # noqa: E402
+
+CATEGORIES["recent_manuals"] = _RECENT_MANUALS
