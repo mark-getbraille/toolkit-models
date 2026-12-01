@@ -8,5 +8,5 @@
 # 21 November (2): human and animal medicine labels (DailyMed, Drugs@FDA, Health Canada brand names), 23 books.
 # 21 November (3): animal sounds (NPS Sound Gallery descriptions and links).
 # 21 November (4): with the animal sounds book, the K-12 school books and open courses (LibreTexts, BCcampus, Illustrative Mathematics, Siyavula, OpenStax). Personal-use courses go in a later run.
-# 30 November (night 3): court opinions, patents, quotations.
-court-opinions,patents,quotations
+# 1 December: Supreme Court opinions (parts 1 to 3).
+court-opinions-scotus-1,court-opinions-scotus-2,court-opinions-scotus-3
