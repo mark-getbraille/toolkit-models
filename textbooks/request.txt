@@ -8,5 +8,5 @@
 # 21 November (2): human and animal medicine labels (DailyMed, Drugs@FDA, Health Canada brand names), 23 books.
 # 21 November (3): animal sounds (NPS Sound Gallery descriptions and links).
 # 21 November (4): with the animal sounds book, the K-12 school books and open courses (LibreTexts, BCcampus, Illustrative Mathematics, Siyavula, OpenStax). Personal-use courses go in a later run.
-# 2 December (2): the owner's new books (home canning 2015, FDA Orange Book, USDA PLANTS, emergency radio frequencies, FEMA Are You Ready 2020) and Supreme Court opinions part 3.
-data-books,gpo:fema_are_you_ready_2020,court-opinions-scotus-3
+# 2 December (3): the directory books (190 jobs).
+directory
