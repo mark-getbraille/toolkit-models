@@ -289,6 +289,15 @@ and why):
   programs, GALILEO's and some university repositories' PDFs sit behind a bot check ...) and the 80 personal-use
   repositories, each with what was done, are in `directory_sources.NOT_INCLUDED` and `directory_sources.PERSONAL`.
 
+- **Books from official data files and copies** (`textbooks/data_books.py`, request word `data-books`, keys
+  `databook:...`, the owner's request of 2 December 2026): USDA's Complete Guide to Home Canning (2015 revision,
+  split at its own Guides), the FDA Orange Book made from the FDA's monthly data files (one page per active
+  ingredient; every trade name leads to it), the USDA NRCS PLANTS checklist (one page per genus, with synonyms and a
+  common-name index) and "Emergency radio frequencies", written from the data file
+  `textbooks/emergency_radio_frequencies.json` (47 CFR parts 80, 87, 95 and 97, NOAA Weather Radio, CISA's AUXFOG),
+  whose every number is checked by `textbooks/test_data_books.py`. What was left out (the Lyons Press edible plants
+  book, SARE's books) is in `data_books.NOT_INCLUDED`.
+
 How the books are made accessible: one page per chapter and section with headings; an index page listing every unit,
 chapter and section; every figure's number, the publisher's description of the picture and its caption as text
 (pictures themselves only when the request asks for them); formulas as readable text; tables with captions;

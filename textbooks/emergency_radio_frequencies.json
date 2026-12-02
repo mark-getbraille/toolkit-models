@@ -1,0 +1,185 @@
+{
+ "about": "The data of the book \"Emergency radio frequencies\" (data_books.py, key databook:emergency_radio_frequencies). Every number here was copied from the source named next to it and checked on 2 December 2026: the Code of Federal Regulations, Title 47 (govinfo.gov, the 2025 annual edition), the National Weather Service's NOAA Weather Radio page, and CISA's Auxiliary Communications Field Operations Guide (AUXFOG, 2016). All of them are works of the US government (public domain); the plain-language notes are this library's own words (CC0). test_data_books.py checks the numbers against the rules, so they cannot drift. When a rule changes, change the number AND the test, and say so in the commit.",
+ "checked": "2026-12-02",
+ "sources": {
+  "nwr": {"title": "NOAA Weather Radio All Hazards (National Weather Service)", "url": "https://www.weather.gov/nwr/", "licence": "Public domain (National Weather Service web pages, weather.gov/disclaimer)"},
+  "cfr95": {"title": "47 CFR Part 95, Personal Radio Services (FRS, GMRS, MURS, CB, personal locator beacons)", "url": "https://www.govinfo.gov/app/collection/cfr", "licence": "Public domain (US government work, 17 U.S.C. 105)"},
+  "cfr97": {"title": "47 CFR Part 97, Amateur Radio Service", "url": "https://www.govinfo.gov/app/collection/cfr", "licence": "Public domain (US government work, 17 U.S.C. 105)"},
+  "cfr80": {"title": "47 CFR Part 80, Stations in the Maritime Services", "url": "https://www.govinfo.gov/app/collection/cfr", "licence": "Public domain (US government work, 17 U.S.C. 105)"},
+  "cfr87": {"title": "47 CFR Part 87, Aviation Services", "url": "https://www.govinfo.gov/app/collection/cfr", "licence": "Public domain (US government work, 17 U.S.C. 105)"},
+  "auxfog": {"title": "Auxiliary Communications Field Operations Guide (AUXFOG), CISA, 2016, appendices C and D", "url": "https://archive.org/details/auxiliary-communications-field-operations-guide-auxfog-2016", "licence": "Public domain (US government work, 17 U.S.C. 105)"}
+ },
+ "sections": [
+  {
+   "id": "start-here",
+   "title": "Start here: who may transmit on what",
+   "notes": [
+    "In a real emergency, call 911 by phone first if you can. A radio is for when the phone does not work.",
+    "Anyone may LISTEN to every frequency in this book. The rules below are about TRANSMITTING (pressing the talk button).",
+    "No licence is needed for FRS (Family Radio Service) radios, MURS (Multi-Use Radio Service) radios or CB (Citizens Band) radios: the FCC licenses every eligible person by rule (47 CFR 95.305). Use radios certified for that service, and stay within their power limits.",
+    "GMRS (General Mobile Radio Service) needs an individual FCC licence. There is no test; you must be at least 18, and your immediate family members may use your licence (47 CFR 95.1705). Say your call sign at the end of a transmission and every 15 minutes during a long one (47 CFR 95.1751).",
+    "Amateur (ham) radio needs an amateur licence (47 CFR 97.5), which you get by passing an exam (47 CFR 97.501). The rules also say that nothing in them prevents an amateur station from using any means of radio communication when life or property is in immediate danger and normal communication is not available (47 CFR 97.403), or a station in distress from using any means to get help (47 CFR 97.405). Those rules speak of amateur stations; they do not turn an unlicensed person into a licensed one.",
+    "On the water, a recreational boat in US waters that does not travel to foreign ports may use a marine VHF radio without its own station licence: it is licensed by rule (47 CFR 80.13(c)).",
+    "Aviation frequencies are for aircraft and for distress beacons. On land, a 406 MHz personal locator beacon (PLB) is the right way to call for rescue from the wilderness; register it with NOAA (47 CFR 95.2905).",
+    "CB channel 9 is ONLY for emergencies and traveler assistance (47 CFR 95.931). FRS radios may send one-way emergency messages (47 CFR 95.531)."
+   ],
+   "sources": ["cfr95", "cfr97", "cfr80"]
+  },
+  {
+   "id": "noaa-weather-radio",
+   "title": "NOAA Weather Radio: the seven weather frequencies (listen only)",
+   "intro": "NOAA Weather Radio All Hazards broadcasts weather warnings and other emergency alerts around the clock on seven frequencies in the VHF band. You only listen; no licence is needed. Radios number these channels differently (WX1 to WX7 is not the same on every radio), so tune by the frequency. Find the station that covers your county, and its SAME code, in the library's book \"NOAA Weather Radio stations and frequencies by county\".",
+   "tables": [
+    {"caption": "NOAA Weather Radio frequencies", "columns": ["Frequency (MHz)"],
+     "key": "noaa_weather_radio",
+     "rows": [["162.400"], ["162.425"], ["162.450"], ["162.475"], ["162.500"], ["162.525"], ["162.550"]]}
+   ],
+   "sources": ["nwr"]
+  },
+  {
+   "id": "frs",
+   "title": "FRS (Family Radio Service): 22 channels, no licence",
+   "intro": "FRS radios are the small walkie-talkies sold in stores. No licence is needed (47 CFR 95.305). The radio's antenna cannot be removed or changed (47 CFR 95.587). All 22 FRS channels are shared with GMRS (47 CFR 95.563). Power is effective radiated power (ERP), as the rules give it (47 CFR 95.567).",
+   "tables": [
+    {"caption": "FRS channels (47 CFR 95.563) and power limits (47 CFR 95.567)", "columns": ["Channel", "Frequency (MHz)", "Most power (watts ERP)"],
+     "key": "frs",
+     "rows": [
+      ["1", "462.5625", "2"], ["2", "462.5875", "2"], ["3", "462.6125", "2"], ["4", "462.6375", "2"],
+      ["5", "462.6625", "2"], ["6", "462.6875", "2"], ["7", "462.7125", "2"],
+      ["8", "467.5625", "0.5"], ["9", "467.5875", "0.5"], ["10", "467.6125", "0.5"], ["11", "467.6375", "0.5"],
+      ["12", "467.6625", "0.5"], ["13", "467.6875", "0.5"], ["14", "467.7125", "0.5"],
+      ["15", "462.5500", "2"], ["16", "462.5750", "2"], ["17", "462.6000", "2"], ["18", "462.6250", "2"],
+      ["19", "462.6500", "2"], ["20", "462.6750", "2"], ["21", "462.7000", "2"], ["22", "462.7250", "2"]
+     ]}
+   ],
+   "sources": ["cfr95"]
+  },
+  {
+   "id": "gmrs",
+   "title": "GMRS (General Mobile Radio Service): 30 channels, licence needed",
+   "intro": "GMRS uses the same frequencies as FRS and eight more for repeaters, with more power and removable antennas. You need an individual GMRS licence from the FCC (no test, age 18 or over; your immediate family may use it: 47 CFR 95.1705). The channel numbers on GMRS radios usually match the FRS numbers in the FRS table.",
+   "tables": [
+    {"caption": "GMRS channels (47 CFR 95.1763) and power limits (47 CFR 95.1767)", "columns": ["Group", "Frequencies (MHz)", "Who may transmit", "Most power"],
+     "key": "gmrs",
+     "rows": [
+      ["462 MHz main channels (8)", "462.5500, 462.5750, 462.6000, 462.6250, 462.6500, 462.6750, 462.7000, 462.7250", "mobile, hand-held, repeater, base and fixed stations", "50 watts transmitter output (fixed stations 15 watts)"],
+      ["462 MHz interstitial channels (7)", "462.5625, 462.5875, 462.6125, 462.6375, 462.6625, 462.6875, 462.7125", "mobile, hand-held and base stations", "5 watts ERP"],
+      ["467 MHz main channels (8)", "467.5500, 467.5750, 467.6000, 467.6250, 467.6500, 467.6750, 467.7000, 467.7250", "only through a repeater (and brief tests); fixed and control stations", "50 watts transmitter output (fixed stations 15 watts)"],
+      ["467 MHz interstitial channels (7)", "467.5625, 467.5875, 467.6125, 467.6375, 467.6625, 467.6875, 467.7125", "hand-held radios only", "0.5 watt ERP"]
+     ]}
+   ],
+   "notes": [
+    "A GMRS repeater listens on a 467 MHz main channel and repeats on the 462 MHz main channel 5 MHz below it, so hand-held radios can reach much farther.",
+    "Say your call sign at the end of a transmission and at least every 15 minutes during a long one (47 CFR 95.1751)."
+   ],
+   "sources": ["cfr95"]
+  },
+  {
+   "id": "murs",
+   "title": "MURS (Multi-Use Radio Service): 5 channels, no licence",
+   "intro": "MURS is five VHF channels anyone may use without a licence (47 CFR 95.305), up to 2 watts transmitter output (47 CFR 95.2767). MURS may not be used aboard an aircraft in flight (47 CFR 95.2707).",
+   "tables": [
+    {"caption": "MURS channels (47 CFR 95.2763) and bandwidths (47 CFR 95.2773)", "columns": ["Channel", "Frequency (MHz)", "Widest signal allowed"],
+     "key": "murs",
+     "rows": [["1", "151.820", "11.25 kHz"], ["2", "151.880", "11.25 kHz"], ["3", "151.940", "11.25 kHz"], ["4", "154.570", "20 kHz"], ["5", "154.600", "20 kHz"]]}
+   ],
+   "notes": ["Most radios number the MURS channels 1 to 5 in this order; the rule names them only by frequency, so check by frequency."],
+   "sources": ["cfr95"]
+  },
+  {
+   "id": "cb",
+   "title": "CB (Citizens Band) radio: 40 channels, channel 9 and 19",
+   "intro": "CB radio needs no licence (47 CFR 95.305). Power is at most 4 watts for AM or FM voice and 12 watts peak envelope power for single sideband (SSB) (47 CFR 95.967). Every CB channel must give way to emergency messages (47 CFR 95.931).",
+   "tables": [
+    {"caption": "The two channels to remember", "columns": ["Channel", "Frequency (MHz)", "Use"],
+     "key": "cb_key",
+     "rows": [
+      ["9", "27.065", "Emergencies and traveler assistance ONLY: it must not be used for anything else (47 CFR 95.931(a)(2))."],
+      ["19", "27.185", "Highway channel by custom, used by truck drivers and travelers for road news. This is a custom, not a rule."]
+     ]},
+    {"caption": "All 40 CB channels (47 CFR 95.963)", "columns": ["Channel", "Frequency (MHz)"],
+     "key": "cb",
+     "rows": [
+      ["1", "26.965"], ["2", "26.975"], ["3", "26.985"], ["4", "27.005"], ["5", "27.015"], ["6", "27.025"],
+      ["7", "27.035"], ["8", "27.055"], ["9", "27.065"], ["10", "27.075"], ["11", "27.085"], ["12", "27.105"],
+      ["13", "27.115"], ["14", "27.125"], ["15", "27.135"], ["16", "27.155"], ["17", "27.165"], ["18", "27.175"],
+      ["19", "27.185"], ["20", "27.205"], ["21", "27.215"], ["22", "27.225"], ["23", "27.255"], ["24", "27.235"],
+      ["25", "27.245"], ["26", "27.265"], ["27", "27.275"], ["28", "27.285"], ["29", "27.295"], ["30", "27.305"],
+      ["31", "27.315"], ["32", "27.325"], ["33", "27.335"], ["34", "27.345"], ["35", "27.355"], ["36", "27.365"],
+      ["37", "27.375"], ["38", "27.385"], ["39", "27.395"], ["40", "27.405"]
+     ]}
+   ],
+   "notes": ["Channel 23 is out of order: it is 27.255 MHz, above channels 24 and 25. That is how the rule lists it."],
+   "sources": ["cfr95"]
+  },
+  {
+   "id": "marine-vhf",
+   "title": "Marine VHF radio: channels 16, 9, 22A, 13 and 70",
+   "intro": "On the water, marine VHF channel 16 is the distress, safety and calling channel. A recreational boat in US waters that does not go to foreign ports needs no station licence (47 CFR 80.13(c)). When your radio is on and not in use while under way, listen to channel 16; recreational boats may use channel 9 instead for calling (47 CFR 80.310).",
+   "tables": [
+    {"caption": "Marine VHF channels to know (47 CFR 80.373(f), 80.310 and 80.1011)", "columns": ["Channel", "Frequency (MHz)", "Use"],
+     "key": "marine",
+     "rows": [
+      ["16", "156.800", "Distress, safety and calling. Call the Coast Guard here in an emergency (Mayday)."],
+      ["9", "156.450", "Calling channel for recreational boats, instead of channel 16, for call and reply."],
+      ["22A", "157.100", "US Coast Guard liaison and safety broadcasts. Make first contact with the Coast Guard on channel 16; it may ask you to switch to 22A."],
+      ["13", "156.650", "Navigation (bridge-to-bridge) between large vessels."],
+      ["70", "156.525", "Digital Selective Calling (DSC) only: data, never voice. A radio's red distress button sends a DSC alert here."]
+     ]}
+   ],
+   "notes": ["Register your DSC radio's number (MMSI) so that a distress alert carries your boat's details."],
+   "sources": ["cfr80", "auxfog"]
+  },
+  {
+   "id": "amateur",
+   "title": "Amateur (ham) radio: calling and emergency frequencies",
+   "intro": "Amateur radio needs a licence (47 CFR 97.5), which you get by passing an exam (47 CFR 97.501). These are the national calling frequencies, where amateurs listen for a first contact before moving to another frequency, and the frequencies where emergency nets gather. The FM simplex calling frequencies (146.520 MHz above all) are the ones to try first with a hand-held radio. Frequencies are as CISA's AUXFOG lists them; each one is inside the amateur band the rules give (47 CFR 97.301).",
+   "tables": [
+    {"caption": "National simplex calling frequencies (AUXFOG appendix C)", "columns": ["Band", "Frequency (MHz)", "Mode"],
+     "key": "ham_calling",
+     "rows": [
+      ["10 m", "28.400", "USB (single sideband)"], ["10 m", "29.600", "FM"],
+      ["6 m", "50.125", "USB (single sideband)"], ["6 m", "52.525", "FM"],
+      ["2 m", "144.200", "USB (single sideband)"], ["2 m", "144.390", "FM, APRS position reports (data)"], ["2 m", "146.520", "FM, the national simplex calling frequency"],
+      ["1.25 m", "223.500", "FM"],
+      ["70 cm", "432.100", "USB (single sideband)"], ["70 cm", "446.000", "FM"]
+     ]},
+    {"caption": "HF emergency centers of activity (IARU Region 2, from AUXFOG appendices C and D)", "columns": ["Band", "Frequency (kHz)", "Notes"],
+     "key": "ham_hf_emergency",
+     "rows": [
+      ["80 m", "3750", "LSB; Americas"], ["80 m", "3985", "LSB; Americas"],
+      ["40 m", "7240", "LSB; Americas"],
+      ["20 m", "14300", "USB; worldwide. Also the Maritime Mobile Service Net."],
+      ["20 m", "14325", "USB; the Hurricane Watch Net, during hurricanes."],
+      ["17 m", "18160", "USB; worldwide"],
+      ["15 m", "21360", "USB; worldwide"]
+     ]},
+    {"caption": "60 meter channels (47 CFR 97.303(h)): set the dial (carrier) 1.5 kHz below the center for voice", "columns": ["Channel", "Dial (carrier) frequency (kHz)", "Center frequency (kHz)"],
+     "key": "ham_60m",
+     "rows": [["1", "5330.5", "5332.0"], ["2", "5346.5", "5348.0"], ["3", "5357.0", "5358.5"], ["4", "5371.5", "5373.0"], ["5", "5403.5", "5405.0"]]}
+   ],
+   "notes": [
+    "Emergency centers of activity are places where operators gather in an emergency; nobody promises that they are watched. Make contact, then move near them to pass messages (AUXFOG appendix D).",
+    "Government stations (DHS, FEMA, the Coast Guard and others) have authority on the five 60 meter channels, so these channels are often used to talk between amateurs and agencies (AUXFOG appendix C).",
+    "Ask your local ARES or RACES group which repeaters and nets they use in your area: those change from place to place.",
+    "Encryption is not allowed on amateur frequencies."
+   ],
+   "sources": ["cfr97", "auxfog"]
+  },
+  {
+   "id": "aviation-and-beacons",
+   "title": "Aviation emergency frequencies and distress beacons",
+   "intro": "These frequencies are for aircraft and distress beacons. Listening is fine; transmitting needs an aircraft radio and the authority to use it. On land, carry a 406 MHz personal locator beacon (PLB) to call for rescue, and register it with NOAA (47 CFR 95.2905).",
+   "tables": [
+    {"caption": "Emergency and distress frequencies (47 CFR 87.173(b) and 95.2963)", "columns": ["Frequency", "Use"],
+     "key": "aviation",
+     "rows": [
+      ["121.500 MHz", "Aeronautical emergency and distress (the civil \"guard\" frequency); also the homing signal of many beacons."],
+      ["243.000 MHz", "Emergency and distress frequency for survival craft and emergency locator transmitters."],
+      ["406.0 to 406.1 MHz", "Satellite distress beacons (COSPAS-SARSAT): personal locator beacons (PLBs), boat beacons (EPIRBs) and aircraft beacons (ELTs). Only for distress and safety of life."]
+     ]}
+   ],
+   "sources": ["cfr87", "cfr95"]
+  }
+ ]
+}

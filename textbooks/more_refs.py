@@ -191,6 +191,8 @@ MODULES = [
     "dictionary_refs",      # GCIDE (Webster 1913 corrected), Roget 1911, Moby Thesaurus, Lewis and Short Latin (lex:)
     "gov_refs",             # MeSH, MyHealthfinder, NIAID, NIEHS, NHGRI, EIA, NWS, SWPC, Met Office, HSE, OS Open Names (govref:)
     "open_textbooks",       # Crowell, Kuphaldt, NIST e-Handbook, MacTutor, SICP, D2L, AOSA, Turing Way, Carpentries, OSSU, African Minds, NWE (otext:)
+    # the owner's request of 2026-12-02: books from official data files and copies
+    "data_books",           # USDA home canning guide, FDA Orange Book, USDA PLANTS checklist, emergency radio frequencies (databook:)
 ]
 
 _loaded = {}
