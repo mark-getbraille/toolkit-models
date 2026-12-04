@@ -1629,9 +1629,61 @@ def siyavula_book(subject, grade, title, subject_words, cache=None, left_out=Non
 
 # ====================================================================== reference works (DSpace repositories, PDF)
 
+# DSpace 7 repositories (WHO IRIS, the World Bank's OKR, FAO) shut programs out of their API (/server/api/*) in
+# robots.txt, except file contents (/server/api/core/bitstreams). So the record is read from the item's own web page
+# (/handle/<handle> leads to /items/<uuid>): its server-made HTML carries the whole record (metadata, last change and
+# every file with its name, size and bundle) in a <script id="dspace-angular-state"> block. The same reading is in
+# the owner's personal-library collector and Program Downloader; keep them in step.
+DSPACE_STATE = re.compile(r'<script id="dspace-angular-state" type="application/json">(.*?)</script>', re.DOTALL)
+
+
+def dspace_page_record(text, url=""):
+    """The record of a DSpace 7 item read from its web page, in the API's own shape: {"uuid", "handle",
+    "lastModified", "metadata": {field: [{"value": ...}]}, "files": [{"uuid", "name", "sizeBytes", "bundleName"}]}
+    ({} when the page carries no record)."""
+    found = DSPACE_STATE.search(text or "")
+    if not found:
+        return {}
+    s = found.group(1)
+    for code, char in (("&q;", '"'), ("&s;", "'"), ("&l;", "<"), ("&g;", ">"), ("&a;", "&")):
+        s = s.replace(code, char)
+    try:
+        state = json.loads(s)
+    except ValueError:
+        return {}
+    cache = ((state.get("NGRX_STATE") or {}).get("core") or {}).get("cache/object") or {}
+    objects = [e.get("data") for e in cache.values() if isinstance(e, dict) and isinstance(e.get("data"), dict)]
+    items = [o for o in objects if o.get("type") == "item"]
+    want = re.search(r"/items/([0-9a-f-]{36})", url or "")
+    item = next((i for i in items if want and i.get("uuid") == want.group(1)), items[0] if items else None)
+    if not item:
+        return {}
+    files = []
+    for o in objects:
+        if o.get("type") == "bitstream":
+            names = [v.get("value", "") for v in (o.get("metadata") or {}).get("dc.title") or []]
+            files.append({"uuid": o.get("uuid", ""), "name": (names or [o.get("name") or ""])[0],
+                          "sizeBytes": int(o.get("sizeBytes") or 0), "bundleName": o.get("bundleName") or ""})
+    return {"uuid": item.get("uuid", ""), "handle": item.get("handle") or "",
+            "lastModified": item.get("lastModified") or "", "metadata": item.get("metadata") or {}, "files": files}
+
+
 def dspace_record(site, handle, cache=None):
-    """The DSpace item JSON of handle at site (its /server/api/pid/find address leads to it)."""
-    return json.loads(fetch(f"{site}/server/api/pid/find?id={urllib.parse.quote(handle, safe='/')}", cache))
+    """The DSpace record of handle at site, read from the item's web page (/handle/<handle>, which leads to
+    /items/<uuid>): never the API's /server/api/pid/find, which the repositories' robots.txt disallows. Raises
+    ValueError when the page carries no record."""
+    url = f"{site}/handle/{urllib.parse.quote(handle, safe='/')}"
+    if not allowed_by_robots(url, cache):        # also records the site's Crawl-delay (IRIS, OKR, FAO: 10 s)
+        raise ValueError(f"{url}: robots.txt does not allow it")
+    record = dspace_page_record(fetch(url, cache), url)
+    if not record:
+        raise ValueError(f"{url}: the page carries no DSpace record")
+    return record
+
+
+def dspace_content_url(site, uuid):
+    """The address of a file's contents (the one API address the repositories' robots.txt allows)."""
+    return f"{site}/server/api/core/bitstreams/{uuid}/content"
 
 
 def dspace_meta(item, *keys):
@@ -1712,7 +1764,7 @@ def dspace_formats(site, streams, read):
         same = sum(1 for x in streams if formats_kit.kind_of(str(x.get("name") or "")) == kind)
         out.append({"url": f"{site}/bitstreams/{s['uuid']}/download", "kind": kind,
                     "size": int(s.get("sizeBytes") or 0),
-                    "english": same == 1 or bool(re.search(r"(?i)(\beng?\b|english|[-_]en[-_.])", name))})
+                    "english": same == 1 or bool(re.search(r"(?i)(^|[^a-z])(eng?|english)([^a-z]|$)", name))})
     return formats_kit.ordered(out)
 
 
@@ -1729,12 +1781,10 @@ def dspace_book(entry, work, cache=None, left_out=None):
         return None
     if licence_short(expected) != licence:
         print(f"Note: {title}: the record says {licence}, the source list {expected}; the record is used.")
-    bundles = json.loads(fetch(item["_links"]["bundles"]["href"], cache))["_embedded"]["bundles"]
-    original = next((b for b in bundles if b.get("name") == "ORIGINAL"), None)
-    if original is None:
+    streams = [f for f in item.get("files") or [] if f.get("bundleName") == "ORIGINAL"]
+    if not streams:
         left_out.append({"title": title, "reason": "Its record has no original file."})
         return None
-    streams = json.loads(fetch(original["_links"]["bitstreams"]["href"], cache))["_embedded"]["bitstreams"]
     pdfs = [s for s in streams if s.get("name", "").lower().endswith(".pdf")]
     if not pdfs:
         left_out.append({"title": title, "reason": "Its record has no PDF."})
@@ -1742,7 +1792,10 @@ def dspace_book(entry, work, cache=None, left_out=None):
     pdfs.sort(key=lambda s: (("eng" not in s["name"].lower() and "en." not in s["name"].lower()),
                              -int(s.get("sizeBytes") or 0)))
     stream = pdfs[0]
-    content = stream["_links"]["content"]["href"]
+    content = dspace_content_url(site, stream["uuid"])
+    if not allowed_by_robots(content, cache):
+        left_out.append({"title": title, "reason": "robots.txt does not allow its file address."})
+        return None
     os.makedirs(work, exist_ok=True)
     local = os.path.join(work, f"{name}.pdf")
     if not os.path.exists(local):

@@ -251,3 +251,45 @@ def test_word_files_own_heading_styles():
     data = buf.getvalue()
     assert F.style_levels(data) == {"ChapterName": 1, "CaseHead": 2}        # a table of contents is never one
     assert [p.title for p in F.word_pages(data, "Made-up Law")] == ["Contracts", "Remedies"]
+
+
+def _dspace_page(handle="10986/1", rights="CC BY 3.0 IGO"):
+    """A made-up DSpace 7 item page with its saved state, escaped the way Angular escapes it."""
+    def stream(uuid, name, size, bundle="ORIGINAL"):
+        return {"data": {"type": "bitstream", "uuid": uuid, "bundleName": bundle, "sizeBytes": size,
+                         "metadata": {"dc.title": [{"value": name}]}}}
+    cache = {"x/item": {"data": {"type": "item", "uuid": "11111111-2222-3333-4444-555555555555", "handle": handle,
+                                 "lastModified": "2026-01-02T03:04:05Z",
+                                 "metadata": {"dc.title": [{"value": "A made-up report"}],
+                                              "dc.rights": [{"value": rights}],
+                                              "dc.date.issued": [{"value": "2024"}]}}},
+             "x/1": stream("e1", "made-up_eng.pdf", 100), "x/2": stream("f2", "made-up_fre.pdf", 900),
+             "x/3": stream("t3", "made-up_eng.pdf.txt", 9, "TEXT")}
+    text = json.dumps({"NGRX_STATE": {"core": {"cache/object": cache}}})
+    for char, code in (("&", "&a;"), ('"', "&q;"), ("'", "&s;"), ("<", "&l;"), (">", "&g;")):
+        text = text.replace(char, code)
+    return f'<html><body><script id="dspace-angular-state" type="application/json">{text}</script></body></html>'
+
+
+def test_dspace_record_comes_from_the_item_page_never_the_disallowed_api(monkeypatch):
+    """WHO IRIS, the World Bank and FAO disallow /server/api/* except core/bitstreams in robots.txt (checked
+    4 December 2026): the record is read from /handle/<handle>, the file from /server/api/core/bitstreams/<id>/content."""
+    asked = []
+
+    def fake_fetch(url, cache=None, binary=False, tries=4):
+        asked.append(url)
+        return _dspace_page()
+
+    monkeypatch.setattr(B, "fetch", fake_fetch)
+    monkeypatch.setattr(B, "allowed_by_robots", lambda url, cache=None: "/server/api/pid" not in url)
+    record = B.dspace_record("https://repo.example.org", "10986/1")
+    assert asked == ["https://repo.example.org/handle/10986/1"]
+    assert record["lastModified"].startswith("2026-01-02") and B.dspace_meta(record, "dc.rights") == "CC BY 3.0 IGO"
+    assert [f["name"] for f in record["files"] if f["bundleName"] == "ORIGINAL"] == ["made-up_eng.pdf",
+                                                                                     "made-up_fre.pdf"]
+    assert B.dspace_content_url("https://repo.example.org", "e1") == \
+        "https://repo.example.org/server/api/core/bitstreams/e1/content"
+    assert B.dspace_page_record("<html>no state</html>") == {}
+    original = [f for f in record["files"] if f["bundleName"] == "ORIGINAL"]      # as dspace_book passes them
+    out = B.dspace_formats("https://repo.example.org", original, original[0])
+    assert [(f["kind"], f["english"]) for f in out] == [("pdf", False)]      # the French PDF, listed as an original

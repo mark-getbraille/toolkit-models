@@ -134,7 +134,10 @@ and why):
   Siyavula Education (its "Everything Maths" and "Everything Science" names are its trademarks and are not used).
 - **Reference works** of international bodies (the WHO's Model List of Essential Medicines, the World Bank's World
   Development Report 2024, FAO's State of Food and Agriculture 2024), from their open repositories, with the licence
-  of each record (CC BY 3.0 IGO, or CC BY-NC-SA 3.0 IGO).
+  of each record (CC BY 3.0 IGO, or CC BY-NC-SA 3.0 IGO). These DSpace repositories' robots.txt shuts programs out
+  of their programming interface (/server/api/...) except file contents, so since 4 December 2026 the record is read
+  from the item's own web page (/handle/<handle>) and the PDF from /server/api/core/bitstreams/<id>/content
+  (`build_textbooks.dspace_record`), at their Crawl-delay of 10 seconds.
 - **Reference, non-profits** (group `nonprofit`): openly licensed guides of non-profit organisations, from their
   web pages: the Electronic Frontier Foundation's Surveillance Self-Defense (CC BY 4.0), People's Law School's
   plain-language legal information for British Columbia (CC BY-NC-SA 4.0, text only) and the W3C Web Accessibility
