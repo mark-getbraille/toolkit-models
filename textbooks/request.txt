@@ -8,5 +8,5 @@
 # 21 November (2): human and animal medicine labels (DailyMed, Drugs@FDA, Health Canada brand names), 23 books.
 # 21 November (3): animal sounds (NPS Sound Gallery descriptions and links).
 # 21 November (4): with the animal sounds book, the K-12 school books and open courses (LibreTexts, BCcampus, Illustrative Mathematics, Siyavula, OpenStax). Personal-use courses go in a later run.
-# 4 December (2): the US Code and every recall (234 jobs).
-us-code,recalls-all
+# 5 December: food, MedlinePlus, assistive technology, legal help, preparedness, money, transport, government help, work, civic, family health, pets and home, home tests, and the Open Textbook Library (139 jobs).
+food,medlineplus,at-docs,legal-help,preparedness,money,transport,gov-help,work,civic,family-health,pets-home,home-tests,cat:otl
