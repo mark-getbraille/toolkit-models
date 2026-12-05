@@ -43,8 +43,12 @@ permissions:
   contents: read   # each job that publishes asks for more below
 
 # One run of each kind at a time (the daily, the backfill, the weekly check and manual runs do not wait for each other).
+# Each push of request.txt is its own run (5 December 2026, the owner allowed two at once on different websites):
+# with one shared group a second push waited for days behind a long run, and a third push would have replaced it.
+# Two runs never read the same site at once: the queue (see request.txt's comments) only pairs different websites,
+# Voice of America has its own group below, and the catalogue merge is one at a time across all runs.
 concurrency:
-  group: textbooks-${{ github.event.schedule || inputs.schedule || 'manual' }}
+  group: textbooks-${{ github.event.schedule || inputs.schedule || (github.event_name == 'push' && format('push-{0}', github.run_id)) || 'manual' }}
   cancel-in-progress: false
 
 jobs:
