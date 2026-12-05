@@ -301,6 +301,21 @@ and why):
   whose every number is checked by `textbooks/test_data_books.py`. What was left out (the Lyons Press edible plants
   book, SARE's books) is in `data_books.NOT_INCLUDED`.
 
+- **Farming, beekeeping and fish farming, openly licensed** (`textbooks/farm_open.py`, request words `farm-open-1` to
+  `farm-open-5`, blocks of at most 200 jobs; keys `farm:...`; the owner's decision of 5 December
+  2026): BeeAware, Plant Health Australia's honey bee pest, disease and biosecurity pages (CC BY 3.0 Australia,
+  `farm:beeaware`); 663 manuals, training and extension guides of the CGIAR research centres from CGSpace
+  (`farm:cgspace:<handle>`, WorldFish's among them) and 94 of the International Potato Center's (`farm:cip:<handle>`),
+  only Open Access, English and CC BY or CC BY-SA, each record's licence read again at every build; 702 Government of
+  Alberta agriculture publications for farmers under the Open Government Licence - Alberta (557 fact sheets in 14
+  books, and 145 guides, reference and educational works, one book each); and the 1,000 most-read old vegetable and
+  fruit seed and nursery catalogues (before 1931) of the USDA National Agricultural Library's Internet Archive
+  collection, 50 to a book (`farm:seeds:<n>`, in the gardening group). The item lists are a snapshot,
+  `textbooks/catalogues/farm_open.json`, made by `tools/snapshot_farm_open.py`. Left out, with the reasons, in
+  `farm_open.NOT_INCLUDED`: Farm Radio International's scripts (all rights reserved), Virginia Cooperative Extension
+  (changes not allowed in so many words), WorldFish's own archive (it shuts out AI readers), Poultry Hub (no licence),
+  and every NonCommercial or NoDerivatives item.
+
 How the books are made accessible: one page per chapter and section with headings; an index page listing every unit,
 chapter and section; every figure's number, the publisher's description of the picture and its caption as text
 (pictures themselves only when the request asks for them); formulas as readable text; tables with captions;

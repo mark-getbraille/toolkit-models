@@ -193,6 +193,8 @@ MODULES = [
     "open_textbooks",       # Crowell, Kuphaldt, NIST e-Handbook, MacTutor, SICP, D2L, AOSA, Turing Way, Carpentries, OSSU, African Minds, NWE (otext:)
     # the owner's request of 2026-12-02: books from official data files and copies
     "data_books",           # USDA home canning guide, FDA Orange Book, USDA PLANTS checklist, emergency radio frequencies (databook:)
+    # the owner's decision of 2026-12-05: openly licensed farming, beekeeping and fish-farming collections
+    "farm_open",            # BeeAware (CC BY), CGSpace and CIP manuals (CC BY), Alberta farm publications (OGL), old seed catalogues (farm:)
 ]
 
 _loaded = {}
