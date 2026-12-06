@@ -8,5 +8,5 @@
 # 21 November (2): human and animal medicine labels (DailyMed, Drugs@FDA, Health Canada brand names), 23 books.
 # 21 November (3): animal sounds (NPS Sound Gallery descriptions and links).
 # 21 November (4): with the animal sounds book, the K-12 school books and open courses (LibreTexts, BCcampus, Illustrative Mathematics, Siyavula, OpenStax). Personal-use courses go in a later run.
-# 5 Dec 2026 10:05 UTC: disability, rehabilitation, emergency medicine and eye journals (sites other than BMC and Frontiers, which the run before is reading; 104 jobs); pushed again 13:50 after each push run got its own concurrency group
-directory-all:jnl_african_journal_of_disability,directory-all:jnl_jmir_rehabilitation_assistive_tech,directory-all:jnl_disabilities_mdpi,directory-all:jnl_jrate,directory-all:jnl_western_journal_emergency_medicine,directory-all:jnl_journal_ophthalmic_vision_research,directory-all:jnl_journal_of_ophthalmology
+# 6 December: Federal Register rules, part 1 (200 jobs).
+directory-all:federal_register_rules:1
