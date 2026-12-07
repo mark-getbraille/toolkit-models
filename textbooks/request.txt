@@ -8,5 +8,5 @@
 # 21 November (2): human and animal medicine labels (DailyMed, Drugs@FDA, Health Canada brand names), 23 books.
 # 21 November (3): animal sounds (NPS Sound Gallery descriptions and links).
 # 21 November (4): with the animal sounds book, the K-12 school books and open courses (LibreTexts, BCcampus, Illustrative Mathematics, Siyavula, OpenStax). Personal-use courses go in a later run.
-# 6 December: Federal Register rules part 2, OEIS, Lumen, Raspberry Pi projects and three Internet Archive collections (238 jobs).
-directory-all:federal_register_rules:2,directory-all:oeis,directory-all:lumen,directory-all:raspberry_pi_projects,directory-all:ia_fedlink,directory-all:ia_democracys_library,directory-all:ia_usgovernmentdocuments
+# 7 December: Congressional Record part 1 (200 jobs).
+directory-all:congressional_record:1
