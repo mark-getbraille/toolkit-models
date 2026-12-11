@@ -8,5 +8,5 @@
 # 21 November (2): human and animal medicine labels (DailyMed, Drugs@FDA, Health Canada brand names), 23 books.
 # 21 November (3): animal sounds (NPS Sound Gallery descriptions and links).
 # 21 November (4): with the animal sounds book, the K-12 school books and open courses (LibreTexts, BCcampus, Illustrative Mathematics, Siyavula, OpenStax). Personal-use courses go in a later run.
-# 11 December: the 5 cancelled BMC Public Health issues once more, with the Indian Journal of Ophthalmology and four disability journals (223 jobs).
-pub:jnl_bmc_public_health:2025-12,pub:jnl_bmc_public_health:2025-11,pub:jnl_bmc_public_health:2026-06,pub:jnl_bmc_public_health:2015-q4,pub:jnl_bmc_public_health:2015-q3,directory-all:jnl_indian_journal_ophthalmology,directory-all:dsq,directory-all:jacces,directory-all:cjds,directory-all:dcidj
+# 11 December: rehabilitation, aging and public health journals, disability hearings, Wikinews, Frontiers for Young Minds and the 1911 Britannica (238 jobs).
+directory-all:jnl_journal_rehabilitation_medicine,directory-all:jnl_frontiers_rehabilitation_sciences,directory-all:jnl_geriatrics_mdpi,directory-all:jnl_jmir_aging,directory-all:jnl_frontiers_aging,directory-all:jnl_journal_patient_experience,directory-all:jnl_ijbnpa,directory-all:jnl_plos_global_public_health,directory-all:hearings_disability,directory-all:wikinews,directory-all:frontiers_young_minds,directory-all:encyclopaedia_britannica
