@@ -8,5 +8,5 @@
 # 21 November (2): human and animal medicine labels (DailyMed, Drugs@FDA, Health Canada brand names), 23 books.
 # 21 November (3): animal sounds (NPS Sound Gallery descriptions and links).
 # 21 November (4): with the animal sounds book, the K-12 school books and open courses (LibreTexts, BCcampus, Illustrative Mathematics, Siyavula, OpenStax). Personal-use courses go in a later run.
-# 13 December: open farming and agriculture books, block 2 (200 jobs).
-farm-open-2
+# 13 December: VOA Learning English 2007 to 2014 (8 jobs).
+pub:voa_learning:2007,pub:voa_learning:2008,pub:voa_learning:2009,pub:voa_learning:2010,pub:voa_learning:2011,pub:voa_learning:2012,pub:voa_learning:2013,pub:voa_learning:2014
