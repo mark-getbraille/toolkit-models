@@ -8,5 +8,5 @@
 # 21 November (2): human and animal medicine labels (DailyMed, Drugs@FDA, Health Canada brand names), 23 books.
 # 21 November (3): animal sounds (NPS Sound Gallery descriptions and links).
 # 21 November (4): with the animal sounds book, the K-12 school books and open courses (LibreTexts, BCcampus, Illustrative Mathematics, Siyavula, OpenStax). Personal-use courses go in a later run.
-# 12 December: Internet Archive collections (medical heritage, Wellcome, JSTOR early journals, periodicals, books, open source, Folkscanomy, government publications) (148 jobs).
-directory-all:ia_medicalheritagelibrary,directory-all:ia_wellcomelibrary,directory-all:ia_jstor_ejc,directory-all:ia_periodicals,directory-all:ia_internetarchivebooks,directory-all:ia_opensource,directory-all:ia_folkscanomy,directory-all:ia_governmentpublications,directory-all:ia_uoftgovpubs
+# 13 December: open farming and agriculture books, block 1 (200 jobs).
+farm-open-1
